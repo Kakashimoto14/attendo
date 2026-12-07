@@ -2785,6 +2785,33 @@ class FirebaseAuthenticationBoundaryTests(unittest.TestCase):
         self.assertIn("content-type", allowed_headers)
         self.assertNotIn("access-control-allow-credentials", response.headers)
 
+    def test_student_profile_put_preflight_is_allowed(self):
+        with TestClient(main.app) as client:
+            response = client.options(
+                "/student/profile",
+                headers={
+                    "Origin": "http://localhost:5174",
+                    "Access-Control-Request-Method": "PUT",
+                    "Access-Control-Request-Headers": "authorization,content-type",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("PUT", response.headers.get("access-control-allow-methods", ""))
+
+    def test_request_log_records_route_and_status_without_secrets(self):
+        with TestClient(main.app) as client:
+            with self.assertLogs("attendo.requests", level="INFO") as captured:
+                client.get(
+                    "/auth/me?probe=secret-query",
+                    headers={"Authorization": "Bearer secret-token-value"},
+                )
+
+        output = "\n".join(captured.output)
+        self.assertIn("method=GET path=/auth/me status=401", output)
+        self.assertNotIn("secret-token-value", output)
+        self.assertNotIn("secret-query", output)
+
 
 class AccountDeletionTests(unittest.TestCase):
     def setUp(self):

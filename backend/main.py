@@ -4,6 +4,7 @@ import logging
 import os
 import re
 import secrets
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Literal, TypeGuard
 from urllib.parse import quote, urlsplit
@@ -21,6 +22,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from firebase import db, firebase_app
 import notifications as push_notifications
 
+logging.basicConfig(
+    level=os.getenv("ATTENDO_LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
 logger = logging.getLogger(__name__)
 CLASS_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 CLASS_CODE_PATTERN = re.compile(r"^[A-Z0-9-]{4,24}$")
@@ -672,7 +677,7 @@ def _cors_origins_from_environment(value: str | None = None) -> list[str]:
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins_from_environment(),
-    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=[
         "Authorization",
         "Content-Type",
@@ -680,6 +685,30 @@ app.add_middleware(
     ],
     expose_headers=["X-Attendo-Auth-Rejection"],
 )
+request_logger = logging.getLogger("attendo.requests")
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    """Record method, path, status and duration only: never headers, tokens, bodies or query strings."""
+    started = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        request_logger.exception(
+            "request failed method=%s path=%s", request.method, request.url.path
+        )
+        raise
+    request_logger.info(
+        "request method=%s path=%s status=%s duration_ms=%.1f",
+        request.method,
+        request.url.path,
+        response.status_code,
+        (time.perf_counter() - started) * 1000,
+    )
+    return response
+
+
 bearer_scheme = HTTPBearer(auto_error=False)
 LOCAL_DIAGNOSTIC_HOSTS = {"localhost", "127.0.0.1", "::1"}
 AUTH_DIAGNOSTIC_REQUEST_ID_PATTERN = re.compile(
