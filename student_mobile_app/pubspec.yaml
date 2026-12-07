@@ -1,0 +1,31 @@
+name: attendo_student
+description: Attendo student mobile application UI prototype.
+publish_to: none
+version: 1.0.2+2
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.2.3
+  shared_preferences: ^2.3.2
+  firebase_core: ^4.2.1
+  firebase_auth: ^6.1.2
+  cloud_firestore: ^6.1.0
+  google_sign_in: ^7.2.0
+  mobile_scanner: ^7.5.0
+  firebase_messaging: ^16.7.1
+  flutter_local_notifications: ^23.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/attendo-logo.png
+    - assets/images/google-sign-in-mark.svg

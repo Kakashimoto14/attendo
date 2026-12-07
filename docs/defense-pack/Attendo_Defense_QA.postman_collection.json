@@ -1,0 +1,1873 @@
+{
+  "info": {
+    "_postman_id": "3c6f1f0e-2b7a-4f5e-9d31-5a7c2e9b4d10",
+    "name": "Attendo Defense QA",
+    "description": "Attendo FastAPI QA collection (Postman v2.1). Set base_url, instructor_token and student_token (Firebase ID tokens from demo accounts; they expire after 1 hour). Run folders in order 01 -> 04. Do not export this collection with real tokens filled in.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01_Health_and_Auth",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Liveness probe. No authentication, no Firebase call."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);",
+                  "pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /firebase-check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/firebase-check",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "firebase-check"
+              ]
+            },
+            "description": "Reads the _health collection. 503 means the service account or Firestore is misconfigured."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /auth/me (instructor)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Requires a verified instructor Firebase ID token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);",
+                  "pm.test('returns uid and email', () => { const j = pm.response.json(); pm.expect(j).to.have.property('uid'); pm.expect(j).to.have.property('email'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /instructor/profile (load)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "profile"
+              ]
+            },
+            "description": "Without a body returns the profile, or 404 'Instructor profile completion is required' on first use."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 or 404', () => pm.expect(pm.response.code === 200 || pm.response.code === 404).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02_Instructor_CRUD",
+      "item": [
+        {
+          "name": "POST /instructor/classes (create)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes"
+              ]
+            },
+            "description": "Create. Saves {{class_id}} and {{class_code}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Information Management (Demo)\",\n  \"section\": \"BSIT 3-A\",\n  \"room\": \"Room 204\",\n  \"schedule\": [\n    {\n      \"day\": \"Monday\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\"\n    }\n  ],\n  \"color\": \"#0878d1\",\n  \"code\": \"{{new_class_code}}\",\n  \"archived\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Generates a class code in the backend's required XXXX-XXXX format ([A-HJ-NP-Z2-9]).",
+                  "const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';",
+                  "const pick = () => Array.from({length: 4}, () => a[Math.floor(Math.random() * a.length)]).join('');",
+                  "pm.collectionVariables.set('new_class_code', pick() + '-' + pick());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.expect(pm.response.code === 201).to.be.true);",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('class_id', j.id);",
+                  "pm.collectionVariables.set('class_code', j.code);",
+                  "pm.test('class code format', () => pm.expect(j.code).to.match(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /instructor/classes (read)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);",
+                  "pm.test('created class is listed', () => pm.expect(pm.response.json().map(c => c.id)).to.include(pm.collectionVariables.get('class_id')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /instructor/classes/{{class_id}} (update)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"room\": \"Room 305\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);",
+                  "pm.test('room updated', () => pm.expect(pm.response.json().room).to.eql('Room 305'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /instructor/classes/{{class_id}}/invitation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/invitation",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "invitation"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /instructor/classes/{{class_id}}/invitation/rotate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/invitation/rotate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "invitation",
+                "rotate"
+              ]
+            },
+            "description": "Generates a new invitation code; {{class_code}} is updated for the student enrollment step."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);",
+                  "const j = pm.response.json();",
+                  "if (j.code) pm.collectionVariables.set('class_code', j.code);",
+                  "pm.test('new code differs', () => pm.expect(j.code).to.not.eql(undefined));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /instructor/classes (create disposable class)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Disposable Demo Class\",\n  \"section\": \"BSIT 3-A\",\n  \"room\": \"Room 204\",\n  \"schedule\": [\n    {\n      \"day\": \"Monday\",\n      \"start\": \"08:00\",\n      \"end\": \"10:00\"\n    }\n  ],\n  \"color\": \"#0878d1\",\n  \"code\": \"{{new_class_code}}\",\n  \"archived\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Generates a class code in the backend's required XXXX-XXXX format ([A-HJ-NP-Z2-9]).",
+                  "const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';",
+                  "const pick = () => Array.from({length: 4}, () => a[Math.floor(Math.random() * a.length)]).join('');",
+                  "pm.collectionVariables.set('new_class_code', pick() + '-' + pick());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.expect(pm.response.code === 201).to.be.true);",
+                  "pm.collectionVariables.set('disposable_class_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE disposable class before archiving -> 409",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{disposable_class_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{disposable_class_id}}"
+              ]
+            },
+            "description": "Only archived classes can be permanently deleted."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.expect(pm.response.code === 409).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH disposable class archived=true",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{disposable_class_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{disposable_class_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"archived\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /instructor/classes/{{disposable_class_id}} (delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{disposable_class_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{disposable_class_id}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', () => pm.expect(pm.response.code === 204).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03_Attendance_Lifecycle",
+      "item": [
+        {
+          "name": "Student: POST /student/enrollments/preview",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/student/enrollments/preview",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "student",
+                "enrollments",
+                "preview"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{class_code}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 or 409', () => pm.expect(pm.response.code === 200 || pm.response.code === 409).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Student: POST /student/enrollments (enroll)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/student/enrollments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "student",
+                "enrollments"
+              ]
+            },
+            "description": "Enrollment ID = student UID, which is also the attendance record ID; saves {{record_id}}. 409 if already enrolled.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{class_code}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 or 409', () => pm.expect(pm.response.code === 201 || pm.response.code === 409).to.be.true);",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('record_id', pm.response.json().studentId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Instructor: GET enrollments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/enrollments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "enrollments"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);",
+                  "const l = pm.response.json(); if (l.length && !pm.collectionVariables.get('record_id')) pm.collectionVariables.set('record_id', l[0].studentId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Instructor: POST start attendance session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/attendance-sessions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "attendance-sessions"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.expect(pm.response.code === 201).to.be.true);",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('session_id', j.id);",
+                  "pm.test('session active', () => pm.expect(j.status).to.eql('active'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Instructor: GET active session",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/attendance-sessions/active",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "attendance-sessions",
+                "active"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Instructor: POST issue 30s QR token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/attendance-sessions/{{session_id}}/qr-token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "attendance-sessions",
+                "{{session_id}}",
+                "qr-token"
+              ]
+            },
+            "description": "Run the next request within 30 seconds."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('qr_token', j.token);",
+                  "pm.test('token is 43 chars', () => pm.expect(j.token).to.have.lengthOf(43));",
+                  "const ttl = (new Date(j.expiresAt) - Date.now()) / 1000;",
+                  "pm.test('expires in about 30 s (allowing clock skew)', () => pm.expect(ttl).to.be.within(0, 35));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Student: POST check-in (within 30 s)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/student/attendance/check-in",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "student",
+                "attendance",
+                "check-in"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{qr_token}}\",\n  \"classId\": \"{{class_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.expect(pm.response.code === 201).to.be.true);",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('record_id', j.id);",
+                  "pm.test('status Present', () => pm.expect(j.status).to.eql('Present'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Instructor: GET session records",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/attendance-sessions/{{session_id}}/records",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "attendance-sessions",
+                "{{session_id}}",
+                "records"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Instructor: POST end session (finalize)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/attendance-sessions/{{session_id}}/end",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "attendance-sessions",
+                "{{session_id}}",
+                "end"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);",
+                  "pm.test('finalization complete', () => pm.expect(pm.response.json().session.finalizationStatus).to.eql('complete'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Instructor: PATCH record correction Present->Absent",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/attendance-sessions/{{session_id}}/records/{{record_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "attendance-sessions",
+                "{{session_id}}",
+                "records",
+                "{{record_id}}"
+              ]
+            },
+            "description": "Corrections are allowed only after the session is finalized (otherwise 409).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expectedStatus\": \"Present\",\n  \"status\": \"Absent\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);",
+                  "pm.test('originalStatus kept', () => pm.expect(pm.response.json().originalStatus).to.eql('Present'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Instructor: PATCH stale correction -> 409",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/attendance-sessions/{{session_id}}/records/{{record_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "attendance-sessions",
+                "{{session_id}}",
+                "records",
+                "{{record_id}}"
+              ]
+            },
+            "description": "expectedStatus no longer matches -> optimistic concurrency conflict.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expectedStatus\": \"Present\",\n  \"status\": \"Absent\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.expect(pm.response.code === 409).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Student: GET own attendance records",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/student/classes/{{class_id}}/attendance-records",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "student",
+                "classes",
+                "{{class_id}}",
+                "attendance-records"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04_Security_Negative_Tests",
+      "item": [
+        {
+          "name": "No token -> 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.expect(pm.response.code === 401).to.be.true);",
+                  "pm.test('detail', () => pm.expect(pm.response.json().detail).to.eql('Bearer token required'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid token -> 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer not-a-real-firebase-token",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.expect(pm.response.code === 401).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Student on instructor route -> 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', () => pm.expect(pm.response.code === 403).to.be.true);",
+                  "pm.test('detail', () => pm.expect(pm.response.json().detail).to.eql('An instructor profile is required'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Instructor on student route -> 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/student/enrollments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "student",
+                "enrollments"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', () => pm.expect(pm.response.code === 403).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid payload (blank name, unknown field) -> 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"section\": \"BSIT 3-A\",\n  \"isAdmin\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', () => pm.expect(pm.response.code === 422).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Path traversal-like id -> 404/422",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/..%2Fusers/invitation",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "..%2Fusers",
+                "invitation"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404 or 422', () => pm.expect(pm.response.code === 404 || pm.response.code === 422).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed QR token -> 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/student/attendance/check-in",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "student",
+                "attendance",
+                "check-in"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"short\",\n  \"classId\": \"{{class_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 422', () => pm.expect(pm.response.code === 422).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start session for replay tests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/attendance-sessions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "attendance-sessions"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.expect(pm.response.code === 201).to.be.true);",
+                  "pm.collectionVariables.set('session_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Issue QR token A",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/attendance-sessions/{{session_id}}/qr-token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "attendance-sessions",
+                "{{session_id}}",
+                "qr-token"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);",
+                  "pm.collectionVariables.set('old_qr_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Issue QR token B (invalidates A)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/attendance-sessions/{{session_id}}/qr-token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "attendance-sessions",
+                "{{session_id}}",
+                "qr-token"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);",
+                  "pm.collectionVariables.set('qr_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check-in with replaced token A -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/student/attendance/check-in",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "student",
+                "attendance",
+                "check-in"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{old_qr_token}}\",\n  \"classId\": \"{{class_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.expect(pm.response.code === 401).to.be.true);",
+                  "pm.test('detail', () => pm.expect(pm.response.json().detail).to.eql('Invalid or expired attendance token'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check-in with token B -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/student/attendance/check-in",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "student",
+                "attendance",
+                "check-in"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{qr_token}}\",\n  \"classId\": \"{{class_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.expect(pm.response.code === 201).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate check-in -> 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/student/attendance/check-in",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "student",
+                "attendance",
+                "check-in"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{qr_token}}\",\n  \"classId\": \"{{class_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409 or 401', () => pm.expect(pm.response.code === 409 || pm.response.code === 401).to.be.true);",
+                  "// 409 'Attendance has already been recorded' if run within 30 s of token B; 401 if B has already expired."
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Issue QR token C",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/attendance-sessions/{{session_id}}/qr-token",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "attendance-sessions",
+                "{{session_id}}",
+                "qr-token"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);",
+                  "pm.collectionVariables.set('qr_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expired QR (waits 31 s) -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/student/attendance/check-in",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "student",
+                "attendance",
+                "check-in"
+              ]
+            },
+            "description": "Use a second enrolled student token here if the first student already checked in (otherwise 401 still applies because the token is expired).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{qr_token}}\",\n  \"classId\": \"{{class_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Wait past the 30-second server-side lifetime before sending.",
+                  "setTimeout(() => {}, 31000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.expect(pm.response.code === 401).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong scheduler secret -> 401/503",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Attendo-Scheduler-Secret",
+                "value": "wrong-secret",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/internal/notifications/run-scheduler",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "internal",
+                "notifications",
+                "run-scheduler"
+              ]
+            },
+            "description": "503 when ATTENDO_NOTIFICATION_SCHEDULER_SECRET is not configured; 401 when configured and wrong."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401 or 503', () => pm.expect(pm.response.code === 401 || pm.response.code === 503).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup: end replay-test session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{instructor_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/instructor/classes/{{class_id}}/attendance-sessions/{{session_id}}/end",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instructor",
+                "classes",
+                "{{class_id}}",
+                "attendance-sessions",
+                "{{session_id}}",
+                "end"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code === 200).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "instructor_token",
+      "value": ""
+    },
+    {
+      "key": "student_token",
+      "value": ""
+    },
+    {
+      "key": "class_id",
+      "value": ""
+    },
+    {
+      "key": "class_code",
+      "value": ""
+    },
+    {
+      "key": "new_class_code",
+      "value": ""
+    },
+    {
+      "key": "disposable_class_id",
+      "value": ""
+    },
+    {
+      "key": "session_id",
+      "value": ""
+    },
+    {
+      "key": "qr_token",
+      "value": ""
+    },
+    {
+      "key": "old_qr_token",
+      "value": ""
+    },
+    {
+      "key": "record_id",
+      "value": ""
+    }
+  ]
+}

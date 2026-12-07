@@ -1,0 +1,34 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python environments and caches
+**/.venv/
+**/venv/
+**/env/
+**/ENV/
+**/virtualenv/
+**/.tox/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+*.py[cod]
+
+# Firebase Admin/service-account private keys
+**/*firebase-adminsdk*.json
+**/*-adminsdk-*.json
+**/*service-account*.json
+**/*serviceAccount*.json
+
+analyze_output.txt
+artifacts/responsive-audit/
+
+# Local tooling state and third-party reference documents
+.kilo/
+.claude/settings.local.json
+docs/reference/
+.vercel/

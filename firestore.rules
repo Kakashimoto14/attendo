@@ -1,0 +1,22 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read: if request.auth != null
+        && request.auth.uid == userId;
+
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.get('role', null) == 'student'
+        && request.resource.data.get('studentNumber', null) is string
+        && request.resource.data.studentNumber.matches('^[0-9]{2}-[0-9]{5}$');
+
+      // Profile changes must pass through the authenticated FastAPI endpoint.
+      // The Admin SDK used by the backend is not subject to client rules.
+      allow update: if false;
+
+      allow delete: if false;
+    }
+  }
+}

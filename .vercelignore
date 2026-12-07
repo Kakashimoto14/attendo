@@ -1,0 +1,15 @@
+# Keep deployments small and free of secrets
+student_mobile_app/
+docs/
+backend/tests/
+backend/.venv/
+**/.venv/
+**/__pycache__/
+backend/.env
+.env
+.env.*
+!.env.example
+**/*firebase-adminsdk*.json
+**/*service-account*.json
+node_modules/
+dist/

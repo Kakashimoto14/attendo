@@ -1,0 +1,154 @@
+/* Student web portal. Reuses the instructor website's tokens (--brand, --line,
+   --surface, ...) so both portals look like one product; only layout is added. */
+
+.student-shell { min-height: 100vh; background: var(--canvas); }
+
+.student-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 0 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.student-brand { margin: 0; color: inherit; }
+.student-brand strong { display: block; font-size: 15px; }
+.student-brand small { display: block; color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+
+.student-nav { display: flex; align-items: center; gap: 6px; }
+.student-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.student-nav a:hover,
+.student-nav a[aria-current="page"] { background: var(--soft); color: var(--brand); }
+
+.student-main { max-width: 880px; }
+.student-main:focus { outline: none; }
+
+.student-notice { margin: 0 0 16px; }
+
+.student-join { display: grid; gap: 10px; }
+.student-join h2 { margin: 0; }
+.student-join p { margin: 0; }
+.student-join-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.student-join-form input {
+  flex: 1 1 220px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  letter-spacing: .04em;
+}
+.student-join-form input:focus { border-color: var(--brand); outline: 3px solid color-mix(in srgb, var(--brand) 25%, transparent); }
+.student-join-preview { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+.student-join-preview p { margin: 0 0 4px; }
+
+.student-class-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.student-class-card {
+  display: flex;
+  min-height: 96px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: inherit;
+  box-shadow: 0 3px 12px #1b2a4406;
+}
+.student-class-card:hover,
+.student-class-card:focus-visible { border-color: var(--brand); }
+.student-class-color { flex: 0 0 8px; background: var(--brand); }
+.student-class-body { display: grid; gap: 3px; padding: 14px 16px; }
+.student-class-body strong { font-size: 15px; }
+.student-class-body small { color: var(--muted); }
+
+.student-class-banner {
+  padding: 22px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(120deg, var(--brand-dark), var(--brand));
+}
+.student-class-banner h1 { margin: 4px 0; font-size: 24px; }
+.student-class-banner p { margin: 2px 0; }
+.student-class-banner .eyebrow { color: #e0f2fe; }
+
+.student-scan-button { width: 100%; min-height: 52px; margin-bottom: 20px; font-size: 15px; }
+
+.student-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+
+.student-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.student-actions .btn { min-height: 44px; }
+
+.student-scan-panel { display: grid; gap: 12px; }
+.student-scanner { display: grid; gap: 10px; }
+.student-scanner-frame {
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #0b1220;
+}
+.student-scanner-frame video { width: 100%; height: 100%; object-fit: cover; }
+.student-scanner-target {
+  position: absolute;
+  inset: 18%;
+  border: 3px solid #fff;
+  border-radius: 16px;
+  box-shadow: 0 0 0 999px #0b122066;
+}
+.student-scanner-note { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #fff; }
+.student-scan-result { font-size: 14px; text-align: center; }
+
+.student-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.student-auth-card .form-stack { gap: 14px; }
+.student-center-card { max-width: 520px; }
+.student-profile-panel .form-stack { margin-top: 0; max-width: 520px; }
+
+.floating-field > select {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 21px 11px 4px;
+  border: 1px solid #dce2eb;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.floating-field > select:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px #0878d11a; }
+.floating-field > select[aria-invalid="true"] { border-color: #be123c; }
+/* A select always shows a value, so its label stays in the raised position. */
+.floating-field > select + label {
+  top: 5px;
+  transform: none;
+  color: #0759a5;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .student-topbar { padding: 0 12px; }
+  .student-nav a span:not(.avatar) { display: none; }
+  .student-stats { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .student-stats .stat-card { padding: 10px; }
+  .student-stats .stat-card strong { font-size: 20px; }
+  .student-field-row { grid-template-columns: 1fr; }
+  .student-actions .btn { flex: 1 1 100%; }
+}
