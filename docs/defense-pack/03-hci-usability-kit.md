@@ -131,7 +131,7 @@ Table A.x. Required screenshots
 | # | Shot | How to capture | Proves | Manuscript location |
 | --- | --- | --- | --- | --- |
 | S01 | Terminal: `uvicorn main:app --reload` running | PowerShell in `backend/` | Backend runs | Ch. 4.4 / App. H |
-| S02 | Terminal: `pytest` → `114 passed` | `.venv\Scripts\python -m pytest tests/test_attendance.py -q` | Automated API tests | Ch. 4.4 |
+| S02 | Terminal: `pytest` → `116 passed` | `.venv\Scripts\python -m pytest tests/test_attendance.py -q` | Automated API tests | Ch. 4.4 |
 | S03 | Terminal: `npm test` summary (49/49) | any time | Frontend unit tests | Ch. 4.3 |
 | S04 | Terminal: `flutter test` + `flutter analyze` | `student_mobile_app/` | Mobile tests | Ch. 4.3 |
 | S05 | Terminal: `npm run build` success | repo root | Build | Ch. 4.9 |

@@ -54,13 +54,13 @@ Vite. (n.d.). *Vite guide*. https://vite.dev/guide/
 
 ## Appendix A — System Screenshots
 
-Screenshots are captured from the deployed system with the dummy accounts `instructor.demo@cdm.edu.ph` and `student.demo@cdm.edu.ph` (student number `24-00001`) only. No real student data appears.
+Screenshots are captured from the running system (`capture_screens.py` captures the signed-out screens automatically) with the dummy accounts `instructor.demo@cdm.edu.ph` and `student.demo@cdm.edu.ph` (student number `24-00001`) only. No real student data appears.
 
 Table A.1. Screenshot checklist
 
 | No. | Screen | Device | Status |
 | --- | --- | --- | --- |
-| A.1 | Instructor sign-in and registration with password checklist | Laptop | `[INSERT SCREENSHOT]` |
+| A.1 | Instructor sign-in and registration with password checklist | Laptop | Captured 8 Dec 2026: `A_instructor_signin.png`, Figure 5.1 |
 | A.2 | Instructor dashboard with class cards | Laptop | `[INSERT SCREENSHOT]` |
 | A.3 | Create class dialog | Laptop | `[INSERT SCREENSHOT]` |
 | A.4 | Class details with invitation link and code | Laptop | `[INSERT SCREENSHOT]` |
@@ -69,8 +69,8 @@ Table A.1. Screenshot checklist
 | A.7 | Attendance log with correction dialog | Laptop | `[INSERT SCREENSHOT]` |
 | A.8 | Exported Excel workbook | Laptop | `[INSERT SCREENSHOT]` |
 | A.9 | Archived classes and settings | Laptop | `[INSERT SCREENSHOT]` |
-| A.10 | Public invitation page (Join on the web) | Phone | `[INSERT SCREENSHOT]` |
-| A.11 | Student portal sign-up with validation messages | Phone | `[INSERT SCREENSHOT]` |
+| A.10 | Public invitation page (Join on the web) | Phone | Invalid-code state captured: `A_invitation_invalid_mobile.png`; valid invitation `[INSERT SCREENSHOT]` |
+| A.11 | Student portal sign-in and sign-up with validation messages | Phone and laptop | Captured 8 Dec 2026: `A_student_signin_mobile.png`, `A_student_signin_desktop.png`, Figure 5.8 |
 | A.12 | Student email verification screen | Phone | `[INSERT SCREENSHOT]` |
 | A.13 | Student class list and join preview | Phone | `[INSERT SCREENSHOT]` |
 | A.14 | Student class page with attendance totals | Phone | `[INSERT SCREENSHOT]` |
@@ -130,7 +130,7 @@ Figure D.1. Firestore collections
 ## Appendix E — Security Testing Evidence
 
 - E.1 Test case tables TC-SEC-01 to TC-SEC-14 (Section 4.6; full detail in `03-qa-and-rtm.md`).
-- E.2 Terminal output of `pytest` (114 passed), showing the authentication, authorization and QR-replay tests. `[INSERT SCREENSHOT]`
+- E.2 Terminal output of `pytest` (116 passed), showing the authentication, authorization and QR-replay tests. `[INSERT SCREENSHOT]`
 - E.3 Live 401 response and the matching backend log line (`category=missing_or_malformed_bearer`). `[INSERT SCREENSHOT]`
 - E.4 Postman negative tests C.7–C.10 (Appendix C).
 - E.5 Response headers of the deployed site (`Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`). `[INSERT SCREENSHOT]`

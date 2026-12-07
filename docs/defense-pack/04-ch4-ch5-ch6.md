@@ -95,16 +95,16 @@ Figure 4.1. Website test and build output
 
 ## 4.4 Backend and API Testing
 
-**Automated tests.** The 114 pytest cases exercise every major backend workflow through FastAPI's `TestClient` against an in-memory Firestore substitute (Table 4.5).
+**Automated tests.** The 116 pytest cases exercise every major backend workflow through FastAPI's `TestClient` against an in-memory Firestore substitute (Table 4.5).
 
 Table 4.5. Backend automated test results (7 December 2026)
 
 | Test class | Focus | Tests | Result |
 | --- | --- | --- | --- |
 | `AttendanceEndpointTests` | Classes, invitations, enrollment, sessions, QR tokens, check-in, finalization, corrections, push notifications, profiles | 83 | Passed |
-| `FirebaseAuthenticationBoundaryTests` | Token verification, rejection categories, diagnostics, CORS | 13 | Passed |
+| `FirebaseAuthenticationBoundaryTests` | Token verification, rejection categories, diagnostics, CORS, request logging | 15 | Passed |
 | `AccountDeletionTests` | Re-authentication, locking, journaled cleanup, anonymised migration | 18 | Passed |
-| **Total** | | **114** | **114 passed, 9 subtests passed, 4 deprecation warnings, 5.60 s** |
+| **Total** | | **116** | **116 passed, 9 subtests passed, 4 deprecation warnings, 29.72 s** |
 
 **Live HTTP tests.** On 7 December 2026 the backend was run locally against the group's live Firebase project, and requests were sent with an HTTP client (curl). The Vercel entry point (`api/index.py`) was also exercised against the same project through the Starlette test client, which confirmed that every route works under the `/api` prefix (Table 4.6). The Postman collection (42 requests) and the `run_live_evidence.py` script are prepared for the deployed URL.
 
@@ -263,7 +263,7 @@ Table 4.14. Summary of test results
 
 | Category | Automated tests executed | Passed | Failed | Live cases pending |
 | --- | --- | --- | --- | --- |
-| Backend/API (pytest) | 114 | 114 | 0 | Postman run |
+| Backend/API (pytest) | 116 | 116 | 0 | Postman run |
 | Live API checks (local and `/api` entry point) | 7 requests | 7 | 0 | Production URL |
 | Website unit (node:test) | 49 | 49 | 0 | TC-FE-01, 05, 12, 15, 16 |
 | Android (flutter_test) | 0 of 97 | — | — | 97 + device run |
@@ -300,7 +300,7 @@ Figures 5.1 to 5.10 present each completed module.
 
 `[INSERT SCREENSHOT: Fig5.1 — instructor sign-in and registration with password checklist]`
 
-Figure 5.1. Instructor authentication
+Figure 5.1. Instructor registration with the password strength checklist
 
 `[INSERT SCREENSHOT: Fig5.2 — instructor dashboard with class cards and Create class dialog]`
 
@@ -328,7 +328,7 @@ Figure 5.7. Public invitation page
 
 `[INSERT SCREENSHOT: Fig5.8 — student portal sign-up and email verification on a phone]`
 
-Figure 5.8. Student registration in the student portal
+Figure 5.8. Student registration in the student portal on a phone-sized screen, showing all validation messages
 
 `[INSERT SCREENSHOT: Fig5.9 — student class list with join preview, and class page with attendance totals]`
 
@@ -373,7 +373,7 @@ Table 5.1. Evaluation of results against the objectives
 | 1. Information requirements and process model (IM) | Requirements, use cases, process flowchart and data model completed and traced in Table 2.9 | Achieved |
 | 2. User-centred, responsive, accessible interface; SUS ≥ 68 (HCI) | Heuristics applied; responsive and accessibility measures implemented; SUS pending | Partially achieved (evaluation pending) |
 | 3. Instructor and student portals as one installable PWA (AppDev) | Both portals implemented with separate manifests; build and 49 web tests passed; install test pending | Achieved (install evidence pending) |
-| 4. FastAPI REST service with CRUD and Firebase integration (IPT2) | 36 endpoints with OpenAPI docs; 114 tests passed; live health, database and authentication checks passed | Achieved |
+| 4. FastAPI REST service with CRUD and Firebase integration (IPT2) | 36 endpoints with OpenAPI docs; 116 tests passed; live health, database and authentication checks passed | Achieved |
 | 5. Firestore model with transactions and indexes (ADBMS) | Transactions and natural keys verified; rules and indexes deployed | Achieved |
 | 6. Security controls mapped to OWASP (IAS) | Controls implemented and tested; residual risks documented | Achieved with documented limitations |
 | 7. Deployment and evaluation (all) | Vercel project configured; production deployment, Postman, Lighthouse and usability evidence pending | Partially achieved |
@@ -387,7 +387,7 @@ Functionally, every requirement in Chapter 2 is implemented. Technically, the sh
 ## 6.1 Conclusion
 
 1. An integrated progressive web application for QR-based self check-in was developed for Colegio de Montalban, with an instructor portal, a student portal usable from any phone or computer, a FastAPI service, and Cloud Firestore. Objectives 1, 3, 4 and 5 were achieved.
-2. Server-issued QR tokens that expire after 30 seconds, combined with enrollment checks and transactional single-record creation, provide a self check-in method that resists the most common forms of proxy attendance. All 114 backend tests covering these rules passed.
+2. Server-issued QR tokens that expire after 30 seconds, combined with enrollment checks and transactional single-record creation, provide a self check-in method that resists the most common forms of proxy attendance. All 116 backend tests covering these rules passed.
 3. Firestore's data model, transactions and collection-group indexes kept the data consistent: duplicate enrollment and duplicate attendance are prevented, absences are finalized reliably, and corrections are auditable. Data written through the application persisted in the live database.
 4. Layered security — Firebase authentication, server-side role and ownership checks, strict validation on client and server, hashed tokens, protected secrets, HTTPS with security headers, and privacy-preserving account deletion — addresses the applicable OWASP Top 10 risks; Objective 6 was achieved with documented limitations.
 5. The interfaces apply Nielsen's heuristics and responsive, accessible design; the users' perceived usability (Objective 2) and the production deployment evidence (Objective 7) are partially achieved pending the live evaluation.

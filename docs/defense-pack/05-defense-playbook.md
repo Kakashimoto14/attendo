@@ -36,7 +36,7 @@ Table 5.2. CDM final submission checklist — status as of December 7, 2026
 | 3 | All six subjects have identifiable contributions in the same integrated application. | DONE | Table 1.2; subject tags throughout; Q&A §4 |
 | 4 | Requirements in Chapter 2 match implemented features and test cases. | DONE | FR-01–FR-26 and NFR-01–NFR-10 traced in Table 2.9 to modules and TC IDs; NFRs synchronised with `03-qa-and-rtm.md` |
 | 5 | Frontend, FastAPI backend, and cloud database are integrated. | PENDING LIVE RUN | Integration implemented and tested in-process; live end-to-end demo needed |
-| 6 | API endpoints and CRUD operations are documented and tested. | DONE (documented, automated) · PENDING LIVE RUN (Postman) | Appendix B (36 endpoints), Table 3.10, 114 tests; Postman evidence pending |
+| 6 | API endpoints and CRUD operations are documented and tested. | DONE (documented, automated) · PENDING LIVE RUN (Postman) | Appendix B (36 endpoints), Table 3.10, 116 tests; Postman evidence pending |
 | 7 | Authentication and authorization are implemented and tested. | DONE (automated) · PENDING LIVE RUN (screenshots) | TC-SEC-01 to TC-SEC-04 passed |
 | 8 | Information security controls are explained and supported by evidence. | DONE · PENDING LIVE RUN (screenshots) | Section 3.7, OWASP table, TC-SEC series |
 | 9 | Wireframes, interface screenshots, responsive views, and HCI evaluation are included. | PENDING HUMAN INPUT | Figure slots ready in the DOCX; screenshots, wireframes (if required) and SUS results needed |
@@ -70,7 +70,7 @@ Table 5.3. Demo timeline
 | 6:00–7:15 | A: switch to Postman → run `04_Security_Negative_Tests`: 401 no token, 403 student on instructor route, 422 invalid payload | Server-side authentication, RBAC and validation | IAS, IPT2 |
 | 7:15–8:00 | A: Firestore Console → `classes/…/attendanceSessions/…/records` and `correctionHistory`; Indexes → Exemptions | The document model and collection-group indexes | ADBMS |
 | 8:00–8:45 | A: DevTools → device toolbar 390 px → dashboard; Application → Manifest | Responsive PWA; Nielsen heuristics | HCI, AppDev |
-| 8:45–9:30 | Slide: test results (114/114 backend; 49/49 web) + SUS result | Honest evidence | All |
+| 8:45–9:30 | Slide: test results (116/116 backend; 49/49 web) + SUS result | Honest evidence | All |
 | 9:30–10:00 | Slide: limitations (no location check, Android Google onboarding, no web push) + recommendations | Scope honesty | All |
 
 **Fallbacks**
@@ -129,7 +129,7 @@ A. Two queries span all subcollections with the same name (collection-group quer
 ### Application Development (AppDev)
 
 **Q11. How did you test the system, and what were the results?**
-A. 114 automated backend tests ran against an in-memory Firestore substitute and all passed. They cover classes, invitations, enrollment, sessions, QR tokens, check-in, finalization, corrections, notifications, authentication boundaries and account deletion. 49 website unit tests ran and all passed, including the student portal's validation tests. The production build succeeds. The 97 Flutter tests and the live Postman, Firestore and Lighthouse checks are documented in Chapter 4 `[update with live results]`.
+A. 116 automated backend tests ran against an in-memory Firestore substitute and all passed. They cover classes, invitations, enrollment, sessions, QR tokens, check-in, finalization, corrections, notifications, authentication boundaries and account deletion. 49 website unit tests ran and all passed, including the student portal's validation tests. The production build succeeds. The 97 Flutter tests and the live Postman, Firestore and Lighthouse checks are documented in Chapter 4 `[update with live results]`.
 
 **Q12. What are the system's limitations, and what would you do next?**
 A. First-time Google sign-in in the Android app conflicts with the rule that requires a student number (the web portal collects it first). Check-in does not verify location. The web portal has no push notifications yet. Notification retries need an external scheduler. Next steps: collect the student number before creating the Google profile, add optional location or classroom-network verification, apply `npm audit fix` with regression tests, add rate limiting and a Content Security Policy, and add web push to the student portal.

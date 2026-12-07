@@ -4,7 +4,7 @@
 
 | Suite | Location | Count | Observed result |
 | --- | --- | --- | --- |
-| Backend API (pytest + FastAPI `TestClient` + in-memory fake Firestore) | `backend/tests/test_attendance.py` | 114 tests (3 classes: `AttendanceEndpointTests`, `FirebaseAuthenticationBoundaryTests`, `AccountDeletionTests`) | **114 passed**, 9 subtests passed, 4 deprecation warnings |
+| Backend API (pytest + FastAPI `TestClient` + in-memory fake Firestore) | `backend/tests/test_attendance.py` | 116 tests (3 classes: `AttendanceEndpointTests`, `FirebaseAuthenticationBoundaryTests`, `AccountDeletionTests`) | **116 passed**, 9 subtests passed, 4 deprecation warnings |
 | Website unit (Node `node:test`) | `src/**/*.test.js` (11 files) | 49 tests | **49 passed** (after the Firebase web configuration was supplied through `.env.local`) |
 | Student app (Flutter `flutter_test`) | `student_mobile_app/test/*.dart` (9 files) | 97 `test`/`testWidgets` declarations | **Not run** (Flutter SDK absent) `[LIVE RUN REQUIRED]` |
 
@@ -106,7 +106,7 @@ Table 2.x. Requirements Traceability Matrix
 | NFR-06 | Performance | `api.js` timeout, QR interval | TC-PERF-01, TC-PERF-02, TC-PERF-05 | Interval passed (automated); live pending |
 | NFR-07 | Compatibility and PWA | Layouts, manifest, service worker | TC-PERF-03, TC-PERF-04 | PWA unit tests passed; DevTools pending |
 | NFR-08 | Accessibility | ARIA labels, live regions | TC-PERF-05 (Lighthouse accessibility) | Pending live run |
-| NFR-09 | Maintainability | `.env.example`, OpenAPI, test suites | TC-PERF-06 | Passed (114 backend, 42 web tests) |
+| NFR-09 | Maintainability | `.env.example`, OpenAPI, test suites | TC-PERF-06 | Passed (116 backend, 49 web tests) |
 | NFR-10 | Scalability | Stateless API, `firestore.indexes.json` | TC-DB-09 | Pending live run |
 
 ---
@@ -218,7 +218,7 @@ Table 4.x. Performance and PWA test cases
 | TC-PERF-03 | PWA manifest and service worker | Production build (`npm run build && npm run preview`) | DevTools → Application → Manifest, Service Workers; Network → Offline → reload | Manifest valid, icons 180/192/512/maskable; SW active; `offline.html` shown; no API responses cached | Unit: `js::pwa.test.js#40–42` ok | PASS (auto) + [SCREENSHOT REQUIRED] |
 | TC-PERF-04 | Install from the browser | Production URL on Android Chrome, iPhone Safari, desktop Chrome | Install `/` and `/student.html` | Two apps installed (Attendo, Attendo Student), each opens its own start page | [PENDING LIVE RUN] | [SCREENSHOT REQUIRED] |
 | TC-PERF-05 | Lighthouse | Production preview, Chrome incognito | Lighthouse → Performance, Accessibility, Best Practices, SEO | Record real scores; note the 945 kB shared Firebase chunk warning | Build observed; scores not measured | [LIVE RUN REQUIRED: Lighthouse report screenshot] |
-| TC-PERF-06 | Automated regression suites | Dev machine | `pytest`, `node --test`, `flutter test` | All pass | 114/114, 49/49, Flutter not run | PARTIAL |
+| TC-PERF-06 | Automated regression suites | Dev machine | `pytest`, `node --test`, `flutter test` | All pass | 116/116, 49/49, Flutter not run | PARTIAL |
 | TC-PERF-07 | API response time | Production URL | `run_live_evidence.py` (10 × `/api/health`, 10 × `/api/instructor/classes`) | Report min/mean/max and cold start | [PENDING LIVE RUN] | [PENDING LIVE RUN] |
 
 ---

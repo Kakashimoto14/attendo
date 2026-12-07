@@ -13,7 +13,7 @@ Table 3.1. Development iterations, activities and outputs
 | Iteration | Period | Activities | Outputs (in repository) |
 | --- | --- | --- | --- |
 | 1. Requirements and modeling | [DATE] – [DATE] | Identify stakeholders; define functional and non-functional requirements; model use cases, process flow, architecture and the Firestore data model | Chapter 2 requirements and RTM; collection hierarchy and ERD (Section 3.3) |
-| 2. Backend API and Firestore | [DATE] – [DATE] | Implement FastAPI routes, Pydantic models, Firebase token verification, role and ownership checks, transactions, QR token issuance and check-in, notification outbox; write security rules and indexes | `backend/main.py`, `backend/notifications.py`, `backend/firebase.py`, `firestore.rules`, `firestore.indexes.json`; 114 pytest cases |
+| 2. Backend API and Firestore | [DATE] – [DATE] | Implement FastAPI routes, Pydantic models, Firebase token verification, role and ownership checks, transactions, QR token issuance and check-in, notification outbox; write security rules and indexes | `backend/main.py`, `backend/notifications.py`, `backend/firebase.py`, `firestore.rules`, `firestore.indexes.json`; 116 pytest cases |
 | 3. Instructor portal and Android application | [DATE] – [DATE] | Build the React instructor portal (classes, sessions, QR display, sheet, log, corrections, XLSX export, PWA) and the Flutter Android application through the shared API | `src/`, `public/`, `student_mobile_app/lib/`; web and Flutter unit tests |
 | 4. Testing and hardening | [DATE] – [DATE] | Run automated suites; audit for secrets and dependency advisories; review against OWASP and Nielsen; fix integration gaps; prepare the Postman collection and usability instruments | Chapter 4 results, `.env.example` files, QA documents |
 | 5. Cloud configuration | [DATE] – [DATE] | Create the Firebase project; register the web and Android apps; deploy rules and indexes; connect the backend with a service-account key kept outside the repository | `.firebaserc`, `firebase.json`; live checks in Section 4.4 |
@@ -259,15 +259,15 @@ One design decision came directly from the deployment context: requiring student
 
 ### 3.4.2 Wireframes and Prototypes
 
-`[PENDING HUMAN INPUT: initial wireframes or prototypes of the instructor dashboard, class detail with QR display, and student check-in flow, with the revised versions and a one-sentence explanation of each change]`
+Figures 3.4 and 3.5 are low-fidelity wireframes of the screen layouts used in the system. Figure 3.4 shows the instructor dashboard, where every class is a card and *Create class* is the main action, and the class page, where the invitation, the *Start attendance* action and a large QR code with its countdown are visible together so that the instructor can run a session from one screen. Figure 3.5 shows the student flow on a phone: sign in or create an account, join a class with a code, open the class, and scan; each step has one primary action, and the result of the scan is stated in plain language. The main revision made during development was to the student entry point: the check-in flow, first designed only for the Android application, was reproduced in the browser-based student portal so that students can take part without installing anything (Section 3.4.1). `[PENDING HUMAN INPUT: add any earlier paper sketches or prototypes the group made, if available]`
 
-`[INSERT SCREENSHOT: Fig3.4 — initial wireframe of the instructor dashboard and class detail page]`
+`[INSERT SCREENSHOT: Fig3.4 — wireframe of the instructor dashboard and class page]`
 
-Figure 3.4. Initial wireframes of the instructor portal
+Figure 3.4. Low-fidelity wireframes of the instructor portal
 
-`[INSERT SCREENSHOT: Fig3.5 — revised wireframe of the student check-in flow]`
+`[INSERT SCREENSHOT: Fig3.5 — wireframe of the student check-in flow]`
 
-Figure 3.5. Revised wireframes of the student check-in flow
+Figure 3.5. Low-fidelity wireframes of the student check-in flow
 
 ### 3.4.3 User Interface Design
 
@@ -365,7 +365,7 @@ Table 3.15. Frontend pages and routes
 
 ## 3.6 Backend Development
 
-The backend is a Python 3.12 FastAPI application (Ramírez, n.d.) organised as follows: `backend/main.py` (application, Pydantic models, dependencies and 36 routes), `backend/firebase.py` (Admin SDK initialisation from environment variables), `backend/notifications.py` (FCM delivery and outbox processing), `backend/tests/` (114 automated tests), and `api/index.py` (the Vercel entry point that mounts the unchanged application at `/api`). Request and response bodies are Pydantic v2 models with `extra="forbid"` (Pydantic, n.d.). Dependencies such as `require_instructor` and `require_student` perform authentication and role checks before a route runs.
+The backend is a Python 3.12 FastAPI application (Ramírez, n.d.) organised as follows: `backend/main.py` (application, Pydantic models, dependencies and 36 routes), `backend/firebase.py` (Admin SDK initialisation from environment variables), `backend/notifications.py` (FCM delivery and outbox processing), `backend/tests/` (116 automated tests), and `api/index.py` (the Vercel entry point that mounts the unchanged application at `/api`). Request and response bodies are Pydantic v2 models with `extra="forbid"` (Pydantic, n.d.). Dependencies such as `require_instructor` and `require_student` perform authentication and role checks before a route runs.
 
 ### 3.6.1 FastAPI Setup and Startup
 
@@ -401,7 +401,7 @@ Table 3.16. Summary of API endpoints by group
 
 FastAPI generates an OpenAPI specification from the routes and Pydantic models and serves interactive documentation at `/docs` (Swagger UI) and `/redoc`. In production the documentation is at `/api/docs`; the mounted application correctly references `/api/openapi.json`, which was confirmed locally through the Vercel entry point. In Swagger UI, a tester expands an operation to see its parameters, request schema and responses, chooses Authorize to paste a Firebase ID token, and uses Try it out to send a real request and inspect the status code and body.
 
-`[INSERT SCREENSHOT: Fig3.9 — Swagger UI at /api/docs listing the operations]`
+`[INSERT SCREENSHOT: Fig3.9 — Swagger UI listing the operations]`
 
 Figure 3.9. OpenAPI documentation generated by FastAPI
 
@@ -449,7 +449,7 @@ Table 3.19. External services integrated by the backend
 
 ### 3.6.7 Logging and Monitoring
 
-The backend uses Python's standard `logging` module. Rejected tokens are logged at WARNING level with a category only, for example `Firebase ID token rejected category=missing_or_malformed_bearer` (observed on 7 December 2026, Section 4.6). Failed database or authentication operations are logged at ERROR level with an exception trace. Uvicorn records each request line with method, path and status code; on Vercel these lines appear in the function's runtime logs. No log statement includes an ID token, QR token, password, email address or secret. Logs assisted debugging during integration: the `invalid_token` category identified a workstation clock that was behind Google's servers (Section 5.3). The `/health` and `/firebase-check` endpoints support uptime monitoring.
+The backend uses Python's standard `logging` module. Rejected tokens are logged at WARNING level with a category only, for example `Firebase ID token rejected category=missing_or_malformed_bearer` (observed on 7 December 2026, Section 4.6). Failed database or authentication operations are logged at ERROR level with an exception trace. An HTTP middleware (`log_requests`) writes one INFO line per request through the `attendo.requests` logger, for example `request method=GET path=/auth/me status=401 duration_ms=…`. It records only the method, path, status code and duration, never headers, query strings or bodies; an automated test confirms that a bearer token and a query value do not appear in the log. On Vercel these lines appear in the function's runtime logs, and the level is set with `ATTENDO_LOG_LEVEL` (default `INFO`). No log statement includes an ID token, QR token, password, email address or secret. Logs assisted debugging during integration: the `invalid_token` category identified a workstation clock that was behind Google's servers (Section 5.3). The `/health` and `/firebase-check` endpoints support uptime monitoring.
 
 ### 3.6.8 Environment and Secrets Management
 
