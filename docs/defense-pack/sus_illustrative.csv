@@ -1,0 +1,11 @@
+participant,role,q1,q2,q3,q4,q5,q6,q7,q8,q9,q10
+SIM-01,Instructor,4,2,4,2,4,2,4,2,4,2
+SIM-02,Instructor,4,2,5,2,4,1,4,2,4,3
+SIM-03,Instructor,3,2,4,3,4,2,4,2,3,3
+SIM-04,Student,5,1,5,2,4,1,5,1,4,2
+SIM-05,Student,4,2,4,1,5,2,5,2,4,1
+SIM-06,Student,4,1,5,2,4,2,4,1,5,2
+SIM-07,Student,3,2,4,2,4,2,4,2,4,2
+SIM-08,Student,5,2,4,1,4,1,5,2,5,2
+SIM-09,Student,4,3,4,2,3,2,4,2,4,3
+SIM-10,Student,4,2,5,1,4,2,5,1,4,2

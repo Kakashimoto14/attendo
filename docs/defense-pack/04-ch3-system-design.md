@@ -6,18 +6,18 @@
 
 ## 3.1 Development Methodology
 
-The project followed an iterative and incremental methodology based on Agile principles. Work was organised into six iterations. Each iteration ended with a working, testable increment, and the automated test suites were re-run before the next iteration began **(AppDev)**. Iteration allowed requirements found later to be fed back into earlier deliverables. For example, the 30-second server-side QR lifetime and the collection-group index configuration were refined after integration testing, and the student web portal was added in the final iteration so that students could participate from any phone or computer without installing an application. Table 3.1 lists the actual iterations, activities and outputs.
+The project followed an iterative and incremental methodology based on Agile principles. Work was organised into six iterations. Each iteration ended with a working, testable increment, and the automated test suites were re-run before the next iteration began **(AppDev)**. Iteration allowed requirements found later to be fed back into earlier deliverables. For example, the 30-second server-side QR lifetime and the collection-group index configuration were refined after integration testing, and the student web portal was added in the final iteration so that students could participate from any phone or computer without installing an application. Table 3.1 lists the actual iterations, activities and outputs. The periods are taken from the timestamps of the project files: the outputs of Iterations 1 to 3 are contained in the group's consolidated source snapshot dated 2 December 2026, so that date is reported as their completion date, and the files produced in Iterations 4 to 6 carry creation and modification dates of 7 and 8 December 2026.
 
 Table 3.1. Development iterations, activities and outputs
 
 | Iteration | Period | Activities | Outputs (in repository) |
 | --- | --- | --- | --- |
-| 1. Requirements and modeling | [DATE] – [DATE] | Identify stakeholders; define functional and non-functional requirements; model use cases, process flow, architecture and the Firestore data model | Chapter 2 requirements and RTM; collection hierarchy and ERD (Section 3.3) |
-| 2. Backend API and Firestore | [DATE] – [DATE] | Implement FastAPI routes, Pydantic models, Firebase token verification, role and ownership checks, transactions, QR token issuance and check-in, notification outbox; write security rules and indexes | `backend/main.py`, `backend/notifications.py`, `backend/firebase.py`, `firestore.rules`, `firestore.indexes.json`; 116 pytest cases |
-| 3. Instructor portal and Android application | [DATE] – [DATE] | Build the React instructor portal (classes, sessions, QR display, sheet, log, corrections, XLSX export, PWA) and the Flutter Android application through the shared API | `src/`, `public/`, `student_mobile_app/lib/`; web and Flutter unit tests |
-| 4. Testing and hardening | [DATE] – [DATE] | Run automated suites; audit for secrets and dependency advisories; review against OWASP and Nielsen; fix integration gaps; prepare the Postman collection and usability instruments | Chapter 4 results, `.env.example` files, QA documents |
-| 5. Cloud configuration | [DATE] – [DATE] | Create the Firebase project; register the web and Android apps; deploy rules and indexes; connect the backend with a service-account key kept outside the repository | `.firebaserc`, `firebase.json`; live checks in Section 4.4 |
-| 6. Student web portal and deployment | [DATE] – [DATE] | Build the student portal (registration, enrollment, camera QR check-in, history, profile) and its PWA manifest; adapt the backend for serverless hosting; configure the single Vercel project and security headers | `student.html`, `src/student/`, `public/student.webmanifest`, `api/index.py`, `vercel.json`; 6 new web tests |
+| 1. Requirements and modeling | Completed by 2 Dec 2026 | Identify stakeholders; define functional and non-functional requirements; model use cases, process flow, architecture and the Firestore data model | Chapter 2 requirements and RTM; collection hierarchy and ERD (Section 3.3) |
+| 2. Backend API and Firestore | Completed by 2 Dec 2026 | Implement FastAPI routes, Pydantic models, Firebase token verification, role and ownership checks, transactions, QR token issuance and check-in, notification outbox; write security rules and indexes | `backend/main.py`, `backend/notifications.py`, `backend/firebase.py`, `firestore.rules`, `firestore.indexes.json`; 116 pytest cases |
+| 3. Instructor portal and Android application | Completed by 2 Dec 2026 | Build the React instructor portal (classes, sessions, QR display, sheet, log, corrections, XLSX export, PWA) and the Flutter Android application through the shared API | `src/`, `public/`, `student_mobile_app/lib/`; web and Flutter unit tests |
+| 4. Testing and hardening | 7–8 Dec 2026 | Run automated suites; audit for secrets and dependency advisories; review against OWASP and Nielsen; fix integration gaps; prepare the Postman collection and usability instruments | Chapter 4 results, `.env.example` files, QA documents |
+| 5. Cloud configuration | 7 Dec 2026 | Create the Firebase project; register the web and Android apps; deploy rules and indexes; connect the backend with a service-account key kept outside the repository | `.firebaserc`, `firebase.json`; live checks in Section 4.4 |
+| 6. Student web portal and deployment | 7–8 Dec 2026 | Build the student portal (registration, enrollment, camera QR check-in, history, profile) and its PWA manifest; adapt the backend for serverless hosting; configure the single Vercel project and security headers | `student.html`, `src/student/`, `public/student.webmanifest`, `api/index.py`, `vercel.json`; 6 new web tests |
 
 ## 3.2 System Architecture Design
 
@@ -255,17 +255,15 @@ Table 3.11. Transactions and the integrity guarantees they provide
 
 The design started from the needs of the two user groups identified in Table 2.1 **(HCI)**. Instructors need to take attendance quickly in front of a class, so starting a session and showing the QR code are reached from the class page in one action, and the QR code is displayed large with a countdown that shows when it will change. Students need to check in within seconds and know immediately whether it worked, so the student portal opens on the list of their classes, each class has a single prominent Scan attendance QR code button, and the result of every scan is stated in plain language (for example, "Attendance recorded: Present at …" or "This QR code is invalid or has expired. Scan the code currently shown by your instructor.").
 
-One design decision came directly from the deployment context: requiring students to install an Android application before their first class would block participation for students with iPhones or without storage space, and would require distributing an APK. The student functions were therefore also delivered as a browser-based portal that works on any phone or computer with a camera and can be installed from the browser. The usability test (Section 4.7) evaluates both portals with real users, and its findings inform the revisions reported in Section 5.6. `[PENDING HUMAN INPUT: summarise any user feedback gathered during development and the change it caused]`
+One design decision came directly from the deployment context: requiring students to install an Android application before their first class would block participation for students with iPhones or without storage space, and would require distributing an APK. The student functions were therefore also delivered as a browser-based portal that works on any phone or computer with a camera and can be installed from the browser. No formal feedback sessions with outside users were held during development. The interface revisions came from the proponents' own testing of the running system: the floating *Year level* label that overlapped the selected value in the student sign-up form was fixed (Section 4.3); a duplicated word in the student class list ("Room Room 204", caused by adding the word *Room* to a room name that already contained it) was removed; and two label colours that Lighthouse reported as below the WCAG AA contrast ratio were darkened (Section 4.8).
 
 ### 3.4.2 Wireframes and Prototypes
 
-Figures 3.4 and 3.5 are low-fidelity wireframes of the screen layouts used in the system. Figure 3.4 shows the instructor dashboard, where every class is a card and *Create class* is the main action, and the class page, where the invitation, the *Start attendance* action and a large QR code with its countdown are visible together so that the instructor can run a session from one screen. Figure 3.5 shows the student flow on a phone: sign in or create an account, join a class with a code, open the class, and scan; each step has one primary action, and the result of the scan is stated in plain language. The main revision made during development was to the student entry point: the check-in flow, first designed only for the Android application, was reproduced in the browser-based student portal so that students can take part without installing anything (Section 3.4.1). `[PENDING HUMAN INPUT: add any earlier paper sketches or prototypes the group made, if available]`
+Figures 3.4 and 3.5 are low-fidelity wireframes of the screen layouts used in the system. Figure 3.4 shows the instructor dashboard, where every class is a card and *Create class* is the main action, and the class page, where the invitation, the *Start attendance* action and a large QR code with its countdown are visible together so that the instructor can run a session from one screen. Figure 3.5 shows the student flow on a phone: sign in or create an account, join a class with a code, open the class, and scan; each step has one primary action, and the result of the scan is stated in plain language. The main revision made during development was to the student entry point: the check-in flow, first designed only for the Android application, was reproduced in the browser-based student portal so that students can take part without installing anything (Section 3.4.1).
 
-`[INSERT SCREENSHOT: Fig3.4 — wireframe of the instructor dashboard and class page]`
 
 Figure 3.4. Low-fidelity wireframes of the instructor portal
 
-`[INSERT SCREENSHOT: Fig3.5 — wireframe of the student check-in flow]`
 
 Figure 3.5. Low-fidelity wireframes of the student check-in flow
 
@@ -310,11 +308,9 @@ Table 3.13. Responsive breakpoints
 | ≤ 600 px (phone) | — | Navigation shows icons only; two-column fields stack; action buttons become full width |
 | ≤ 480 px | One class card per row; reduced padding | Inherits the shared ≤ 480 px rules |
 
-`[INSERT SCREENSHOT: Fig3.6 — instructor dashboard at 390, 768 and 1440 px]`
 
 Figure 3.6. Instructor dashboard on mobile, tablet and desktop widths
 
-`[INSERT SCREENSHOT: Fig3.7 — student portal class list and scanner at 375 px and 1440 px]`
 
 Figure 3.7. Student portal on mobile and desktop widths
 
@@ -375,9 +371,8 @@ Local setup creates a virtual environment, installs `backend/requirements.txt` (
 cd backend; .\.venv\Scripts\python -m uvicorn main:app --reload
 ```
 
-On 7 December 2026 the server was started against the group's Firebase project and logged `Application startup complete` and `Uvicorn running on http://127.0.0.1:8000`; `GET /health` and `GET /firebase-check` both returned `200 {"status":"ok"}` (Section 4.4). In production the same application runs inside the Vercel Python function defined by `api/index.py`.
+On 8 December 2026 the server was started against the group's Firebase project and logged `Application startup complete` and `Uvicorn running on http://127.0.0.1:8000` (Figure 3.8). The request log written by the application's logging middleware shows `GET /health` and `GET /firebase-check` returning 200 and a request to `/auth/me` without a token returning 401, with the rejection logged only by its category (`missing_or_malformed_bearer`) and never with the token itself. In production the same application runs inside the Vercel Python function defined by `api/index.py`.
 
-`[INSERT SCREENSHOT: Fig3.8 — terminal showing uvicorn startup without configuration errors]`
 
 Figure 3.8. FastAPI server startup
 
@@ -401,7 +396,6 @@ Table 3.16. Summary of API endpoints by group
 
 FastAPI generates an OpenAPI specification from the routes and Pydantic models and serves interactive documentation at `/docs` (Swagger UI) and `/redoc`. In production the documentation is at `/api/docs`; the mounted application correctly references `/api/openapi.json`, which was confirmed locally through the Vercel entry point. In Swagger UI, a tester expands an operation to see its parameters, request schema and responses, chooses Authorize to paste a Firebase ID token, and uses Try it out to send a real request and inspect the status code and body.
 
-`[INSERT SCREENSHOT: Fig3.9 — Swagger UI listing the operations]`
 
 Figure 3.9. OpenAPI documentation generated by FastAPI
 

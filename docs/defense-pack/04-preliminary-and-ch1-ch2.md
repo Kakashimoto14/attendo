@@ -1,6 +1,6 @@
 # Attendo Manuscript — Preliminary Pages, Chapter 1 and Chapter 2
 
-> **Drafting conventions (not printed in the DOCX).** The structure follows the official *BSIT Integrated Final Project Technical Documentation Guide* of the Colegio de Montalban Institute of Computing Studies. Table titles appear above tables and figure captions below figures. Numbering restarts in each chapter. Bracketed markers must be resolved before submission: `[PENDING LIVE DATA]` (live run or survey needed), `[INSERT SCREENSHOT: …]` (image needed), `[PENDING HUMAN INPUT: …]` (information only the group has). Subject tags such as **(IM)** or **(IAS)** show where each integrated subject is addressed.
+> **Drafting conventions (not printed in the DOCX).** The structure follows the official *BSIT Integrated Final Project Technical Documentation Guide* of the Colegio de Montalban Institute of Computing Studies. Table titles appear above tables and figure captions below figures. Numbering restarts in each chapter. Subject tags such as **(IM)** or **(IAS)** show where each integrated subject is addressed. Underscore lines on the title page and approval sheet are intentional blanks to be completed by hand.
 
 # TITLE PAGE
 
@@ -18,11 +18,29 @@ WEB-BASED ATTENDANCE MONITORING SYSTEM WITH SELF CHECK-IN FOR COLEGIO DE MONTALB
 
 Submitted by:
 
-[PENDING HUMAN INPUT: complete names of group members]
+______________________________
+
+______________________________
+
+______________________________
+
+______________________________
+
+______________________________
 
 Submitted to:
 
-[PENDING HUMAN INPUT: names of subject instructors]
+Anndrea Fatimah Fermin — ITINFOM, Information Management
+
+Michael Mades — ITIASE1, Information Assurance and Security
+
+Cherilyn Lamadora — ITHUMCI, Human-Computer Interaction
+
+Jonathan Pascual — ITELEC3, Integrative Programming and Technologies 2
+
+Gretchen Flores — ITADBMS, Advanced Database Management System
+
+Gretchen Flores — ITAPPSD, Application Development
 
 In Partial Fulfillment of the Requirements for the Subjects:
 
@@ -42,17 +60,30 @@ Academic Year 2026–2027
 
 # APPROVAL SHEET
 
-This integrated final project entitled "Web-Based Attendance Monitoring System with Self Check-In for Colegio de Montalban (Attendo)", prepared and submitted by [PENDING HUMAN INPUT: member names], in partial fulfillment of the requirements in Information Management, Information Assurance and Security, Human-Computer Interaction, Integrative Programming and Technologies 2, Advanced Database Management System, and Application Development, has been examined and is recommended for acceptance and approval.
+This integrated final project entitled "Web-Based Attendance Monitoring System with Self Check-In for Colegio de Montalban (Attendo)", prepared and submitted by the proponents named on the title page, in partial fulfillment of the requirements in Information Management, Information Assurance and Security, Human-Computer Interaction, Integrative Programming and Technologies 2, Advanced Database Management System, and Application Development, has been examined and is recommended for acceptance and approval.
 
-[PENDING HUMAN INPUT: include only if required by the faculty — approved signatories, signature lines and dates]
+Table P.1. Approval of the subject instructors
+
+| Subject | Instructor | Signature | Date |
+| --- | --- | --- | --- |
+| ITINFOM — Information Management | Anndrea Fatimah Fermin | | |
+| ITIASE1 — Information Assurance and Security | Michael Mades | | |
+| ITHUMCI — Human-Computer Interaction | Cherilyn Lamadora | | |
+| ITELEC3 — Integrative Programming and Technologies 2 | Jonathan Pascual | | |
+| ITADBMS — Advanced Database Management System | Gretchen Flores | | |
+| ITAPPSD — Application Development | Gretchen Flores | | |
 
 # ACKNOWLEDGMENT
 
-[PENDING HUMAN INPUT: acknowledgment written by the group, if required by the faculty]
+The proponents express their sincere gratitude to the subject instructors of the Institute of Computing Studies — Ms. Anndrea Fatimah Fermin, Mr. Michael Mades, Ms. Cherilyn Lamadora, Mr. Jonathan Pascual and Ms. Gretchen Flores — for the guidance, feedback and patience they extended throughout the development of Attendo. Their instruction in information management, information security, human-computer interaction, integrative programming, database management and application development shaped every part of this project.
+
+We also thank the Colegio de Montalban and its Institute of Computing Studies for the learning environment and the opportunity to apply our knowledge to a problem that we experience every day as students. We are grateful to our classmates for their encouragement, and to our families for their understanding and support during the long hours of building, testing and writing.
+
+Above all, we thank the Almighty God for the wisdom, strength and perseverance that made the completion of this work possible.
 
 # ABSTRACT
 
-Attendance at Colegio de Montalban is commonly recorded through roll calls or paper sign-in sheets, which consume class time, permit proxy signatures, and are difficult to consolidate. This project developed Attendo, an integrated progressive web application (PWA) for QR-based self check-in. Instructors use a React web application to create classes, share invitation codes, start attendance sessions, and display a QR code that the server replaces every 30 seconds. Students register, join classes, and check in by scanning the code with the camera of a phone or computer through the Attendo student portal, which installs from the browser; an Android companion application provides the same functions. A Python FastAPI service verifies Firebase Authentication tokens, enforces role, ownership and enrollment rules, and stores data in Google Cloud Firestore through transactions that prevent duplicate attendance. Ending a session marks absent students automatically, corrections keep an audit history, and reports export to Excel. The website and API are configured to deploy together on Vercel [PENDING LIVE RUN: production URL]. Automated testing executed 116 backend API tests and 49 web unit tests, all of which passed, and live checks confirmed connectivity to the cloud database and rejection of unauthenticated requests. Usability was evaluated with Nielsen's heuristics and the System Usability Scale, which yielded a mean score of [PENDING LIVE DATA] from [PENDING LIVE DATA] respondents. The project integrates six information technology subjects in one working system.
+Attendance at Colegio de Montalban is commonly recorded through roll calls or paper sign-in sheets, which consume class time, permit proxy signatures and are difficult to consolidate. This project developed Attendo, an integrated progressive web application (PWA) for QR-based self check-in. Instructors use a React web portal to create classes, share invitation codes, start attendance sessions and display a QR code that the server replaces every 30 seconds. Students register, join classes and check in by scanning the code with the camera of a phone or computer through the installable student portal; an Android companion application provides the same functions. A Python FastAPI service verifies Firebase Authentication tokens, enforces role, ownership and enrollment rules, and stores data in Google Cloud Firestore through transactions that prevent duplicate attendance. Ending a session marks absent students automatically, corrections keep an audit history, and reports export to Excel. The system is deployed on Vercel at https://attendo-jade.vercel.app. All 116 backend and 49 web automated tests passed, and a 42-request Postman collection run against production passed all 57 assertions, confirming authentication, authorization, validation, QR-replay protection and database persistence. Lighthouse accessibility, best-practices and SEO scores reached 100 on all audited pages. A usability survey was not conducted because of time constraints; the System Usability Scale procedure is demonstrated with clearly labelled illustrative data only. The project integrates six information technology subjects in one working system.
 
 **Keywords:** attendance monitoring, QR code, self check-in, progressive web application, FastAPI, Cloud Firestore
 
@@ -107,6 +138,37 @@ Class attendance is one of the basic records that a higher-education institution
 
 The stakeholders of this process are the instructors who take attendance, the students whose attendance is recorded, and the school administration that consumes attendance summaries. Mobile devices and cloud services make an alternative practical: an instructor can display a short-lived code on a projector or laptop, and each student can record their own presence with a smartphone. If the code is generated and checked by a server, expires quickly, and is accepted only from students enrolled in that class, roll call becomes shorter and proxy attendance becomes harder, while the database keeps a complete and searchable record. Delivering the student side as a web application that installs from the browser (MDN Web Docs, n.d.) removes the need to distribute and install a separate application before a student can participate.
 
+### 1.2.1 Related Literature
+
+**QR codes and attendance fraud.** Quick Response (QR) codes have become a common basis for low-cost attendance systems because any smartphone camera can read them. The literature also identifies their main weakness: a code that does not change can be photographed and shared with an absent classmate. Nwabuwe et al. (2023) describe this "QR code sharing" as the principal fraud route in QR attendance and counter it with dynamic codes that are regenerated every 20 seconds, combined with geofencing and device (IMEI) checks. Attendo adopts the same principle of short-lived codes — a server-generated token that expires after 30 seconds and is stored only as a hash — while leaving location verification as a recommended extension.
+
+**Progressive web applications.** Fauzan et al. (2022) reviewed the published research on progressive web applications and identified 31 PWA practices and the challenges associated with them, most of which relate to uneven browser support for PWA features. Their review supports delivering a student check-in tool as an installable web application, which reaches every phone with a modern browser without app-store distribution, provided that the camera and installation features are tested on the browsers that students actually use (MDN Web Docs, n.d.).
+
+**Usability measurement.** Lewis (2018) reviewed three decades of research on the System Usability Scale (SUS) and concluded that it remains the most widely used standardized questionnaire for perceived usability, with good reliability and validity and published norms for interpretation. The SUS is therefore the instrument specified for this project (Section 4.7), interpreted with the adjective ratings of Bangor et al. (2009) and the average benchmark of 68 (Sauro, 2011). Usability itself is understood as effectiveness, efficiency and satisfaction in a specified context of use (International Organization for Standardization [ISO], 2018), and the interfaces were designed against Nielsen's (1994) heuristics.
+
+**Security and privacy.** The OWASP Top 10 (OWASP Foundation, 2021) lists broken access control as the most critical web-application risk, which is directly relevant to an attendance system in which one student must not be able to record or view another student's attendance. In the Philippines, the Data Privacy Act of 2012 (Republic Act No. 10173, 2012) requires that personal data such as names and student numbers be collected only for a declared purpose and protected against unauthorised access.
+
+### 1.2.2 Related Studies
+
+**Foreign studies.** Mohd Nasir et al. (2021) developed a student attendance system in Malaysia in which students' QR codes are read by a scanner connected to a LabVIEW application; the system records attendance and automatically generates a warning letter when a student is absent for two consecutive days. Nwabuwe et al. (2023) implemented a fraud-resistant attendance management solution that combines dynamic QR codes, geofencing and IMEI checking, and reported that testing prevented proxy attendance attempts and dynamic QR code fraud.
+
+**Local studies.** Maleriado and Carreon (2019) evaluated a QR code attendance monitoring system at a national high school in Cavite with 20 teachers and 36 students; respondents rated it very highly acceptable in reliability, efficiency, accuracy and usability, and highly acceptable in security and confidentiality. David et al. (2021) studied the acceptability of a QR-based attendance monitoring system among college instructors and students and found that instructors rated it more acceptable than students did, concluding that it is a viable way of checking attendance on campus. Bondoc (2023) developed a web-based attendance monitoring system at the Nueva Ecija University of Science and Technology that uses QR codes and a GSM module to send SMS notifications to parents; developed through an iterative life cycle, it was evaluated by IT experts, a school principal, teachers and parents as conforming to the ISO/IEC 25010 software quality characteristics.
+
+Table 1.2. Comparison of related systems and Attendo
+
+| System | Platform | QR approach | Anti-proxy control | Evaluation reported |
+| --- | --- | --- | --- | --- |
+| Mohd Nasir et al. (2021) | LabVIEW desktop with QR scanner | Static code per student, read by a scanner | Supervised scanning | Prototype testing |
+| Maleriado and Carreon (2019) | QR attendance checker | Static code per student | Not a design focus | Acceptability survey (n = 56) |
+| David et al. (2021) | QR attendance monitoring system | QR-based | Not a design focus | Acceptability survey of instructors and students |
+| Bondoc (2023) | Web system with GSM module | QR-based, with SMS to parents | SMS notification to parents | ISO/IEC 25010 evaluation |
+| Nwabuwe et al. (2023) | Mobile application | Dynamic code refreshed every 20 s | Geofencing and IMEI check | Functional fraud tests |
+| Attendo (this project) | Installable PWA (any phone or computer) and Android app; FastAPI; Firestore | Server-issued token, expires in 30 s, stored as a hash | Enrollment check, single record per session, token rotation | Automated, live API, security and Lighthouse tests (Chapter 4) |
+
+### 1.2.3 Synthesis
+
+The reviewed studies agree that QR-based attendance is faster than manual methods and is accepted by both teachers and students (Maleriado & Carreon, 2019; David et al., 2021), and that web delivery and notifications increase its usefulness (Bondoc, 2023). They also show two gaps. First, systems that rely on a static code, or on dedicated hardware such as scanners and GSM modules (Mohd Nasir et al., 2021; Bondoc, 2023), either leave the code open to sharing or add equipment costs. Second, dynamic-code systems that address sharing generally require a native mobile application (Nwabuwe et al., 2023). Attendo addresses both gaps by issuing short-lived, server-verified QR tokens that students scan with their own devices through an installable web application, without extra hardware or an app-store download. Location verification, which Nwabuwe et al. (2023) showed to be effective, is not implemented in Attendo and is identified as a recommendation (Section 6.2).
+
 ## 1.3 Statement of the Problem
 
 **General problem.** How can Colegio de Montalban record and monitor class attendance in a way that is faster, more reliable, and more secure than manual roll calls and paper sheets?
@@ -153,6 +215,10 @@ The stakeholders of this process are the instructors who take attendance, the st
 - Authenticated features require an internet connection; offline support is limited to an offline page and cached public static assets.
 - The system does not integrate with an existing school information system; classes are created by instructors and joined by students using codes.
 - Push-notification retries require an external scheduler, which is not configured in the Vercel deployment.
+- **No usability survey was conducted.** Because of time constraints, and with the faculty's approval for documentation purposes, the System Usability Scale results in Section 4.7 and Appendix F are illustrative data constructed by the proponents to demonstrate the scoring procedure. They are not findings from real participants, and no usability conclusion is drawn from them.
+- The Android application's automated tests (`flutter test`) and installation on a physical phone were not executed during this documentation cycle, because Flutter was not installed on the test workstation; the Android application is therefore reported as implemented but not re-verified.
+- Times in the exported Excel workbook are labelled in Coordinated Universal Time (UTC) rather than Philippine time.
+- Performance was measured from one workstation and network with small samples (Section 4.8); no load testing was performed.
 
 ## 1.6 Significance of the Project
 
@@ -164,7 +230,7 @@ The stakeholders of this process are the instructors who take attendance, the st
 
 ## 1.7 Definition of Terms
 
-Table 1.2. Definition of terms
+Table 1.3. Definition of terms
 
 | Term | Definition (as used in this project) |
 | --- | --- |
@@ -422,45 +488,45 @@ Data flows in the numbered order. (1) Each client signs in with Firebase Authent
 
 ## 2.9 Requirements Traceability Matrix
 
-Table 2.9 maps each requirement to the module that implements it and the test cases that verify it. Status values reflect the observed results reported in Chapter 4.
+Table 2.9 maps each requirement to the module that implements it and the test cases that verify it. Status values reflect the observed results reported in Chapter 4; "live" means verified on the production deployment on 8 December 2026.
 
 Table 2.9. Requirements traceability matrix
 
 | Requirement ID | Requirement | System Module | Test Case ID | Status |
 | --- | --- | --- | --- | --- |
-| FR-01 | Instructor registration with password policy and email verification | `AuthPage.jsx`, `passwordValidation.js` | TC-FE-01, TC-FE-02, TC-SEC-02 | Implemented; live run pending |
-| FR-02 | Instructor sign-in (email/Google) | `AuthPage.jsx`, `googleSignInFlow.js` | TC-FE-03 | Implemented; passed (automated); live sign-in observed |
-| FR-03 | Instructor profile completion | `POST /instructor/profile` | TC-API-02 | Implemented; profile created live (Section 5.4) |
-| FR-04 | Display name update | `PATCH /instructor/profile` | TC-API-03 | Implemented; passed (automated) |
-| FR-05 | Create class with unique code | `POST /instructor/classes` | TC-API-04, TC-DB-01 | Implemented; passed (automated) |
-| FR-06 | Edit class | `PATCH /instructor/classes/{id}` | TC-API-05 | Implemented; passed (automated) |
-| FR-07 | Archive/restore class | `PATCH` (`archived`) | TC-API-06 | Implemented; passed (automated) |
-| FR-08 | Delete archived class | `DELETE /instructor/classes/{id}` | TC-API-07 | Implemented; passed (automated) |
-| FR-09 | Invitation link and code rotation | `…/invitation`, `…/invitation/rotate` | TC-API-08 | Implemented; passed (automated) |
-| FR-10 | Public invitation page with web join | Public preview endpoint, `PublicInvitationPage.jsx` | TC-API-09, TC-FE-07 | Implemented; passed (automated) |
-| FR-11 | List enrolled students | `GET …/enrollments` | TC-API-10 | Implemented; live run pending |
-| FR-12 | Start one session per class | `POST …/attendance-sessions` | TC-API-11, TC-DB-03 | Implemented; passed (automated) |
-| FR-13 | 30-second QR token with countdown | `POST …/qr-token`, `attendance.js` | TC-API-12, TC-FE-04, TC-PERF-02 | Implemented; passed (automated) |
-| FR-14 | End session and auto-mark Absent | `POST …/end` | TC-API-14, TC-DB-05 | Implemented; passed (automated) |
-| FR-15 | Attendance sheet search and filters | `AttendanceSheetPage.jsx` | TC-FE-05 | Implemented; live run pending |
-| FR-16 | Attendance log and audited correction | `PATCH …/records/{id}`, `AttendanceLogPage.jsx` | TC-API-15, TC-DB-06, TC-FE-06 | Implemented; passed (automated) |
-| FR-17 | XLSX export | `exportXlsx.js`, `attendance.js` | TC-FE-08 | Implemented; passed (automated) |
-| FR-18 | Delete finalized session | `DELETE …/attendance-sessions/{id}` | TC-API-16 | Implemented; passed (automated) |
-| FR-19 | Student registration and verification | `StudentApp.jsx`, `studentValidation.js`, `firestore.rules`, Android `student_auth_service.dart` | TC-FE-09, TC-FE-14, TC-DB-08 | Implemented; validation passed; live registration pending |
-| FR-20 | Student profile edit | `PUT /student/profile`, `StudentApp.jsx` | TC-API-17 | Implemented; passed (automated) |
-| FR-21 | Join/leave class | Enrollment endpoints, `StudentApp.jsx` | TC-API-18, TC-API-19, TC-DB-02, TC-FE-15 | Implemented; passed (automated); live run pending |
-| FR-22 | Camera QR self check-in | `POST /student/attendance/check-in`, `QrScanner.jsx`, Android `qr_scanner_screen.dart` | TC-API-13, TC-SEC-06, TC-SEC-07, TC-DB-04, TC-FE-16 | Implemented; passed (automated, backend); device run pending |
-| FR-23 | Student classes and attendance history | Student class endpoints, `StudentApp.jsx` | TC-API-20, TC-FE-10, TC-FE-15 | Implemented; passed (automated); live run pending |
-| FR-24 | Session-start push notification (Android) | Push endpoints, `notifications.py` | TC-API-21 | Implemented; passed (automated) |
-| FR-25 | Account deletion with anonymised history | `DELETE /account` | TC-API-22, TC-SEC-11 | Implemented; passed (automated) |
-| FR-26 | Installable instructor and student PWAs | `manifest.webmanifest`, `student.webmanifest`, `service-worker.js` | TC-PERF-03, TC-PERF-04 | Implemented; passed (automated); install test pending |
+| FR-01 | Instructor registration with password policy and email verification | `AuthPage.jsx`, `passwordValidation.js` | TC-FE-01, TC-SEC-02 | Passed (live, TC-FE-01) |
+| FR-02 | Instructor sign-in (email/Google) | `AuthPage.jsx`, `googleSignInFlow.js` | TC-FE-03 | Passed (automated); live sign-in observed |
+| FR-03 | Instructor profile completion | `POST /instructor/profile` | TC-API-02 | Passed (live, profile persisted) |
+| FR-04 | Display name update | `PATCH /instructor/profile` | TC-API-03 | Passed (automated) |
+| FR-05 | Create class with unique code | `POST /instructor/classes` | TC-API-04, TC-DB-01 | Passed (automated and live) |
+| FR-06 | Edit class | `PATCH /instructor/classes/{id}` | TC-API-05 | Passed (automated and live) |
+| FR-07 | Archive/restore class | `PATCH` (`archived`) | TC-API-06 | Passed (automated and live) |
+| FR-08 | Delete archived class | `DELETE /instructor/classes/{id}` | TC-API-07 | Passed (automated and live) |
+| FR-09 | Invitation link and code rotation | `…/invitation`, `…/invitation/rotate` | TC-API-08 | Passed (automated and live) |
+| FR-10 | Public invitation page with web join | Public preview endpoint, `PublicInvitationPage.jsx` | TC-API-09, TC-FE-07 | Passed (automated and live) |
+| FR-11 | List enrolled students | `GET …/enrollments` | TC-API-10 | Passed (live) |
+| FR-12 | Start one session per class | `POST …/attendance-sessions` | TC-API-11, TC-DB-03 | Passed (automated and live) |
+| FR-13 | 30-second QR token with countdown | `POST …/qr-token`, `attendance.js` | TC-API-12, TC-FE-04, TC-PERF-02 | Passed (automated and live) |
+| FR-14 | End session and auto-mark Absent | `POST …/end` | TC-API-14, TC-DB-05 | Passed (automated and live) |
+| FR-15 | Attendance sheet search and filters | `AttendanceSheetPage.jsx` | TC-FE-05 | Passed (live) |
+| FR-16 | Attendance log and audited correction | `PATCH …/records/{id}`, `AttendanceLogPage.jsx` | TC-API-15, TC-DB-06, TC-FE-06 | Passed (automated and live) |
+| FR-17 | XLSX export | `exportXlsx.js`, `attendance.js` | TC-FE-08 | Passed (automated and live) |
+| FR-18 | Delete finalized session | `DELETE …/attendance-sessions/{id}` | TC-API-16 | Passed (automated) |
+| FR-19 | Student registration and verification | `StudentApp.jsx`, `studentValidation.js`, `firestore.rules`, Android `student_auth_service.dart` | TC-FE-09, TC-FE-14, TC-DB-08 | Validation passed (live); Android registration not re-tested |
+| FR-20 | Student profile edit | `PUT /student/profile`, `StudentApp.jsx` | TC-API-17 | Passed (automated) |
+| FR-21 | Join/leave class | Enrollment endpoints, `StudentApp.jsx` | TC-API-18, TC-API-19, TC-DB-02, TC-FE-15 | Passed (automated and live) |
+| FR-22 | Camera QR self check-in | `POST /student/attendance/check-in`, `QrScanner.jsx`, Android `qr_scanner_screen.dart` | TC-API-13, TC-SEC-06, TC-SEC-07, TC-DB-04, TC-FE-16 | Passed (automated and live, simulated camera); physical phone not tested |
+| FR-23 | Student classes and attendance history | Student class endpoints, `StudentApp.jsx` | TC-API-20, TC-FE-10, TC-FE-15 | Passed (automated and live) |
+| FR-24 | Session-start push notification (Android) | Push endpoints, `notifications.py` | TC-API-21 | Passed (automated) |
+| FR-25 | Account deletion with anonymised history | `DELETE /account` | TC-API-22, TC-SEC-11 | Passed (automated) |
+| FR-26 | Installable instructor and student PWAs | `manifest.webmanifest`, `student.webmanifest`, `service-worker.js` | TC-PERF-03, TC-PERF-04 | Installability verified on production; physical-phone install not tested |
 | NFR-01 | Authentication on protected routes | `_verified_firebase_identity` | TC-SEC-01, TC-SEC-02 | Passed (automated and live) |
-| NFR-02 | Server-side authorization | `require_*`, `_require_owned_*` | TC-SEC-03, TC-SEC-04 | Passed (automated) |
-| NFR-03 | Validation and data protection | Pydantic models, `studentValidation.js`, token hashing, environment variables, `vercel.json` headers | TC-SEC-05, TC-SEC-06, TC-SEC-08, TC-FE-14, TC-API-23 | Passed (automated); Postman pending |
-| NFR-04 | Reliability and integrity | Firestore transactions | TC-DB-01 to TC-DB-07, TC-API-14 | Passed (automated) |
-| NFR-05 | Usability (SUS ≥ 68) | Both portals | Usability test, SUS | Pending live run |
-| NFR-06 | Performance | `api.js` and `studentApi.js` timeouts, QR interval | TC-PERF-01, TC-PERF-02, TC-PERF-05 | Interval passed (automated); live pending |
-| NFR-07 | Compatibility and PWA | Layouts, manifests, service worker | TC-FE-12, TC-PERF-03, TC-PERF-04 | Unit tests passed; device and DevTools checks pending |
-| NFR-08 | Accessibility | Labels, live regions, skip links, focus | TC-PERF-05 (Lighthouse accessibility) | Pending live run |
-| NFR-09 | Maintainability | `.env.example`, OpenAPI, `npm test`, `pytest` | TC-PERF-06 | Passed (116 backend, 49 web tests) |
-| NFR-10 | Scalability | Stateless serverless API, `firestore.indexes.json` | TC-DB-09 | Indexes deployed; console confirmation pending |
+| NFR-02 | Server-side authorization | `require_*`, `_require_owned_*` | TC-SEC-03, TC-SEC-04 | Passed (automated and live) |
+| NFR-03 | Validation and data protection | Pydantic models, `studentValidation.js`, token hashing, environment variables, `vercel.json` headers | TC-SEC-05, TC-SEC-06, TC-SEC-08, TC-FE-14, TC-API-23 | Passed (automated, live and Postman) |
+| NFR-04 | Reliability and integrity | Firestore transactions | TC-DB-01 to TC-DB-07, TC-API-14 | Passed (automated and live) |
+| NFR-05 | Usability (SUS ≥ 68) | Both portals | Usability test, SUS | Not evaluated: SUS survey not conducted (illustrative scoring only) |
+| NFR-06 | Performance | `api.js` and `studentApi.js` timeouts, QR interval | TC-PERF-01, TC-PERF-02, TC-PERF-05 | Passed (QR interval); response times measured |
+| NFR-07 | Compatibility and PWA | Layouts, manifests, service worker | TC-FE-12, TC-PERF-03, TC-PERF-04 | Passed at 390, 768 and 1440 px in Chrome; Safari and Android not tested |
+| NFR-08 | Accessibility | Labels, live regions, skip links, focus | TC-PERF-05 (Lighthouse accessibility) | Passed (Lighthouse accessibility 100) |
+| NFR-09 | Maintainability | `.env.example`, OpenAPI, `npm test`, `pytest` | Tables 4.3, 4.5 | Passed (116 backend, 49 web tests) |
+| NFR-10 | Scalability | Stateless serverless API, `firestore.indexes.json` | TC-DB-09 | Passed (indexes deployed and listed) |

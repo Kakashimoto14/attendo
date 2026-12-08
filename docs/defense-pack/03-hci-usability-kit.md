@@ -1,6 +1,6 @@
 # Phase 3 — HCI Usability Kit (Ch. 3.4, Ch. 4.7, Ch. 5.6, Appendix F)
 
-Evidence references point to components and tests that exist in the repository. The SUS score and respondent data are **not** filled in: they must come from real participants. `[PENDING REAL DATA]`
+Evidence references point to components and tests that exist in the repository. **No usability survey was conducted** (time constraints; SUS presented as a formality with the faculty's permission). The SUS section below therefore shows the scoring of an **illustrative, simulated dataset** (`sus_illustrative.csv`, codes SIM-01 to SIM-10), clearly labelled and never presented as real respondents. Replace it with real responses when the study is run.
 
 ---
 
@@ -55,7 +55,7 @@ Post-task question (after each task, 1–7): "Overall, this task was: Very diffi
 - Mean time on task per task.
 - Error rate per task.
 - Mean SEQ per task.
-- SUS score (§3). All values: `[PENDING REAL DATA]`.
+- SUS score (§3): computed with `compute_sus.py` from the collected responses (illustrative data only in this submission).
 
 ### 2.3 Consent statement
 
@@ -116,9 +116,18 @@ Table 4.x. SUS results per respondent
 
 | Participant | Role | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 | Q9 | Q10 | SUS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P01 | [PENDING REAL DATA] | | | | | | | | | | | |
+| SIM-01 | Instructor (simulated) | 4 | 2 | 4 | 2 | 4 | 2 | 4 | 2 | 4 | 2 | 75.0 |
+| SIM-02 | Instructor (simulated) | 4 | 2 | 5 | 2 | 4 | 1 | 4 | 2 | 4 | 3 | 77.5 |
+| SIM-03 | Instructor (simulated) | 3 | 2 | 4 | 3 | 4 | 2 | 4 | 2 | 3 | 3 | 65.0 |
+| SIM-04 | Student (simulated) | 5 | 1 | 5 | 2 | 4 | 1 | 5 | 1 | 4 | 2 | 90.0 |
+| SIM-05 | Student (simulated) | 4 | 2 | 4 | 1 | 5 | 2 | 5 | 2 | 4 | 1 | 85.0 |
+| SIM-06 | Student (simulated) | 4 | 1 | 5 | 2 | 4 | 2 | 4 | 1 | 5 | 2 | 85.0 |
+| SIM-07 | Student (simulated) | 3 | 2 | 4 | 2 | 4 | 2 | 4 | 2 | 4 | 2 | 72.5 |
+| SIM-08 | Student (simulated) | 5 | 2 | 4 | 1 | 4 | 1 | 5 | 2 | 5 | 2 | 87.5 |
+| SIM-09 | Student (simulated) | 4 | 3 | 4 | 2 | 3 | 2 | 4 | 2 | 4 | 3 | 67.5 |
+| SIM-10 | Student (simulated) | 4 | 2 | 5 | 1 | 4 | 2 | 5 | 1 | 4 | 2 | 85.0 |
 
-Mean SUS: `[PENDING REAL DATA]` · n = `[PENDING REAL DATA]` · Interpretation: `[PENDING REAL DATA]`
+Illustrative mean SUS: 79.0 (SD 8.8, n = 10 simulated sets; instructors 72.5, students 81.8) · Interpretation if it were real data: *Good*, above the benchmark of 68. **These are not survey results;** see `sus-illustrative-results.md` and Appendix F of the manuscript.
 
 ---
 

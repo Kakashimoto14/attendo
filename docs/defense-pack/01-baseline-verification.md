@@ -171,7 +171,7 @@ Side effects of the run (all git-ignored): `backend/.venv/`, `node_modules/`, `d
 
 ## 6. Open items carried forward
 
-1. `[LIVE RUN REQUIRED]` Flutter `flutter test` + `flutter analyze` output.
-2. `[LIVE RUN REQUIRED]` Re-run `src/services/api.test.js` after restoring Firebase web config.
+1. Flutter `flutter test` + `flutter analyze`: not run (Flutter not installed on the test workstation); reported as a limitation in the manuscript (Section 1.5).
+2. `src/services/api.test.js` re-run after restoring the Firebase web config: passed (49/49 web tests on 8 Dec 2026).
 3. Recommendation: add `pytest` and `httpx` to a `backend/requirements-dev.txt` so the test suite is reproducible (not done; requires group approval).
 4. Recommendation: `npm audit fix` (non-forced) before production deployment.

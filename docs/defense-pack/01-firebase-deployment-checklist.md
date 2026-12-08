@@ -41,7 +41,7 @@ const firebaseConfig = {
 export const firebaseReady = true;
 ```
 
-- [ ] Verify: `node --test src/services/api.test.js` → expected to pass (it failed in Phase 1 only because of the blank key). `[LIVE RUN REQUIRED]`
+- [x] Verify: `node --test src/services/api.test.js` → passed once the key was supplied (49/49 web tests, 8 Dec 2026).
 
 ## Step 3 — Android Firebase config
 
