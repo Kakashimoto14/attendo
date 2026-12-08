@@ -501,7 +501,7 @@ function ClassCardLink({ item }) {
       <span className={`student-class-color class-color-${item.color || 'blue'}`} aria-hidden="true" />
       <span className="student-class-body">
         <strong>{item.name}</strong>
-        <span>{item.section}{item.room ? ` · Room ${item.room}` : ''}</span>
+        <span>{item.section}{item.room ? ` · ${item.room}` : ''}</span>
         <small>{describeSchedule(item.schedule)}</small>
         {item.instructor && <small>Instructor: {item.instructor}</small>}
       </span>
@@ -644,7 +644,7 @@ function ClassView({ item, onLeft }) {
       <div className={`student-class-banner class-color-${item.color || 'blue'}`}>
         <p className="eyebrow">{item.section}</p>
         <h1>{item.name}</h1>
-        <p>{describeSchedule(item.schedule)}{item.room ? ` · Room ${item.room}` : ''}</p>
+        <p>{describeSchedule(item.schedule)}{item.room ? ` · ${item.room}` : ''}</p>
         {item.instructor && <p>Instructor: {item.instructor}</p>}
       </div>
       <a className="btn btn-primary student-scan-button" href={`#/class/${encodeURIComponent(item.id)}/scan`}>Scan attendance QR code</a>
