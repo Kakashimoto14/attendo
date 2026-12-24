@@ -3,6 +3,8 @@ import test from 'node:test';
 import {
   addScheduleMeeting,
   formatSchedule,
+  meetingsForDay,
+  nextMeetingDay,
   parseLegacySchedule,
   removeScheduleMeeting,
   scheduleForEditing,
@@ -49,4 +51,20 @@ test('legacy schedules are converted to meeting rows and remain safely displayab
   ]);
   assert.deepEqual(scheduleForEditing('unrecognized schedule'), []);
   assert.equal(formatSchedule('unrecognized schedule'), 'unrecognized schedule');
+});
+
+test('daily meetings skip archived classes, sort by start time, and read legacy schedules', () => {
+  const classes = [
+    { id: 'late', schedule: [{ day: 'Monday', start: '14:00', end: '16:00' }] },
+    { id: 'early', schedule: 'Mon, Wed · 8:00 AM – 10:00 AM' },
+    { id: 'old', archived: true, schedule: [{ day: 'Monday', start: '09:00', end: '10:00' }] },
+    { id: 'blank', schedule: [{ day: '', start: '', end: '' }] }
+  ];
+  const monday = new Date(2026, 11, 21, 12);
+  assert.deepEqual(meetingsForDay(classes, monday).map(item => item.classItem.id), ['early', 'late']);
+
+  const next = nextMeetingDay(classes, monday);
+  assert.equal(next.date.getDate(), 23);
+  assert.deepEqual(next.meetings.map(item => item.classItem.id), ['early']);
+  assert.equal(nextMeetingDay(classes.slice(2), monday), null);
 });

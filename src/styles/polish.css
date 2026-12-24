@@ -1,0 +1,155 @@
+/* Readability and layout refinements on top of the base Attendo styles. */
+
+/* The logo file has wide transparent margins, so it renders small at its box size. */
+.brand-logo { transform: scale(1.42); }
+
+.sidebar {
+  position: sticky;
+  top: var(--demo-bar-height, 0px);
+  height: calc(100dvh - var(--demo-bar-height, 0px));
+  overflow-y: auto;
+}
+:root:has(.demo-bar) { --demo-bar-height: 44px; }
+
+/* Small print was 10 to 11px across the app. */
+.brand small, .sidebar-bottom small, .nav-label, .eyebrow { font-size: 11px; }
+.panel-heading p, .notice, .small, .class-storage-note,
+.managed-class-card .class-room, .class-schedule p, .class-text-button,
+.card-footer, .class-menu > button, .class-invitation-actions .btn,
+.error-text, .chip { font-size: 12px; }
+.btn, table, .card-body p { font-size: 13px; }
+.panel h2, .managed-class-card .card-body h2 { font-size: 16px; }
+.status { flex: 0 0 auto; font-size: 11px; white-space: nowrap; }
+th { font-size: 11px; }
+.class-storage-note { color: var(--muted); }
+.auth-form .auth-switch, .auth-form .auth-forgot button, .auth-form .form-note,
+.auth-form .field-error, .password-requirements { font-size: 12.5px; }
+.auth-form .floating-field > label { font-size: 13px; }
+.auth-form .floating-field > input:focus + label,
+.auth-form .floating-field > input:not(:placeholder-shown) + label { font-size: 10px; }
+.auth-switch a { color: var(--brand-dark); font-weight: 700; }
+.auth-switch a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.managed-class-banner { align-items: flex-end; }
+
+/* Sign in */
+.auth-page { background: #06111d; }
+.auth-card { border-color: #21384e; border-radius: 12px; box-shadow: none; }
+.auth-art { background: linear-gradient(160deg, #0b67b5, #0a4a86 70%); }
+.auth-art::before, .auth-art .art-orbit { display: none; }
+.auth-form .brand { width: fit-content; }
+.auth-demo-link { min-height: 46px; margin-top: 26px; background: #fff; color: #06111d; }
+.auth-demo-link:hover { background: #cfe6fa; }
+
+/* One meeting per line. */
+.class-schedule p span { display: block; }
+.managed-class-card { display: flex; flex-direction: column; }
+.managed-class-card .card-body { display: flex; flex: 1; flex-direction: column; }
+.managed-class-card .card-footer { margin-top: auto; }
+.managed-class-card .class-schedule { margin-bottom: 15px; }
+
+/* Today's classes */
+.today-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.today-item {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto 150px;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.today-item:last-child { padding-bottom: 0; }
+.today-time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.today-item small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+.today-class strong { overflow-wrap: anywhere; }
+.today-state { color: var(--muted); font-size: 12px; font-weight: 600; }
+.today-item.is-now .today-state { color: var(--green); }
+.today-item.is-done .today-time, .today-item.is-done strong { color: var(--muted); font-weight: 600; }
+.today-item .btn { white-space: nowrap; }
+.today-item .btn-primary .ui-icon { color: inherit; }
+
+/* Live attendance */
+.live-count { display: grid; gap: 10px; margin: 0 0 18px; }
+.live-count-figure { display: flex; align-items: baseline; gap: 9px; margin: 0; }
+.live-count-figure strong {
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+  line-height: 1;
+}
+.live-count-figure span { color: var(--muted); font-size: 14px; font-weight: 600; }
+.live-count > p.small { margin: 0; }
+.live-count-bar {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  appearance: none;
+  background: var(--line);
+}
+.live-count-bar::-webkit-progress-bar { background: var(--line); }
+.live-count-bar::-webkit-progress-value { border-radius: 99px; background: var(--brand); transition: inline-size .5s cubic-bezier(.2, .8, .2, 1); }
+.live-count-bar::-moz-progress-bar { border-radius: 99px; background: var(--brand); }
+.live-latest { display: grid; min-height: 116px; align-content: start; margin: 0; padding: 0; list-style: none; }
+.live-latest li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 13px;
+  animation: live-arrive .45s cubic-bezier(.2, .8, .2, 1);
+}
+.live-latest time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.table-wrap.is-live tbody tr { animation: live-arrive .45s cubic-bezier(.2, .8, .2, 1); }
+@keyframes live-arrive { from { background: color-mix(in srgb, var(--brand) 16%, transparent); opacity: .2; } }
+
+/* While a session runs, the code and the count get the full width. */
+.attendance-panel.is-live { order: -1; grid-column: 1 / -1; }
+@media (min-width: 801px) {
+  .attendance-panel.is-live {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-content: start;
+    column-gap: 32px;
+  }
+  .attendance-panel.is-live > * { grid-column: 2; }
+  .attendance-panel.is-live > .panel-heading { grid-column: 1 / -1; }
+  .attendance-panel.is-live > .qr-inline,
+  .attendance-panel.is-live > .qr-placeholder { grid-row: 2 / span 5; grid-column: 1; width: 260px; height: 260px; margin: 0; align-self: start; }
+  .attendance-panel.is-live .qr-inline svg { width: 100%; height: 100%; }
+}
+
+.attendance-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.attendance-actions .attendance-session-action { margin-left: 0; }
+.attendance-panel .qr-placeholder { align-content: center; justify-items: center; gap: 8px; color: var(--muted); }
+
+.toolbar.attendance-toolbar { flex-wrap: wrap; }
+.attendance-toolbar .search-input { flex: 1 1 260px; }
+.attendance-toolbar select { width: auto; flex: 0 1 170px; }
+
+/* Full-screen QR, sized for a projector */
+.qr-dialog-content { width: min(100%, 860px, calc(100dvh - 40px)); min-width: min(100%, 420px); }
+.qr-display { width: 100%; max-width: min(100%, 50dvh); }
+.qr-display svg { width: 100%; }
+.qr-dialog .live-count { margin: 18px 0 0; }
+.qr-dialog .live-count-figure { justify-content: center; }
+.qr-dialog .live-count-figure strong { font-size: clamp(40px, 7dvh, 68px); }
+.qr-dialog .live-count-figure span { font-size: 18px; }
+
+@media (max-width: 900px) {
+  .today-item { grid-template-columns: 82px minmax(0, 1fr) auto; }
+  .today-state { display: none; }
+}
+@media (max-width: 760px) {
+  .sidebar { height: auto; }
+}
+@media (max-width: 560px) {
+  .today-item { grid-template-columns: 74px minmax(0, 1fr); }
+  .today-item .btn { grid-column: 2; justify-self: start; }
+  .attendance-toolbar .search-input, .attendance-toolbar select { max-width: none; flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-latest li, .table-wrap.is-live tbody tr { animation: none; }
+  .live-count-bar::-webkit-progress-value { transition: none; }
+}

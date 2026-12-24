@@ -156,7 +156,9 @@ export function ClassCard({ item, archived = false, isDeleting = false, onColor,
         <p className="muted class-room"><Icon name="room" />{item.room || 'Room not specified'}</p>
         <div className="class-schedule">
           <Icon name="calendar" className="schedule-icon" />
-          <p className="muted">{formatSchedule(item.schedule)}</p>
+          <p className="muted">
+            {formatSchedule(item.schedule).split('  /  ').map(meeting => <span key={meeting}>{meeting}</span>)}
+          </p>
         </div>
         <div className="card-footer">
           {archived ? (

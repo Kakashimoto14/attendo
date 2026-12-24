@@ -334,7 +334,7 @@ export function AuthPage() {
       <a className="skip-link" href="#auth-main">Skip to sign in form</a>
       <main className="auth-card" id="auth-main" tabIndex="-1">
         <section className="auth-form">
-          <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Academic Monitor</small></div></div>
+          <a className="brand" href="/" aria-label="Attendo home"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Academic Monitor</small></div></a>
           <p className="eyebrow">INSTRUCTOR PORTAL</p>
           <h1>{recoveryMode ? 'Reset your password' : registerMode ? 'Create your account' : 'Welcome back'}</h1>
           <p className="muted">{recoveryMode ? 'Enter your email address and we’ll help you get back into your account.' : registerMode ? 'Create an account to manage your classes and monitor attendance.' : 'Sign in to manage your classes and monitor attendance.'}</p>
@@ -346,7 +346,7 @@ export function AuthPage() {
                   <label htmlFor="recovery-email">Email address</label>
                 </div>
               </div>
-              <button className="btn btn-primary" type="submit" disabled={isSubmitting}>Submit</button>
+              <button className="btn btn-primary" type="submit" disabled={isSubmitting}>Send reset link</button>
               {recoveryStatus && <p className={`form-note is-${recoveryStatus.type}`} id="recovery-status" role={recoveryStatus.type === 'error' ? 'alert' : 'status'}>{recoveryStatus.text}</p>}
               <p className="auth-switch"><button type="button" onClick={backToLogin}>Back to Login</button></p>
             </form>
@@ -394,7 +394,7 @@ export function AuthPage() {
         </section>
         <aside className="auth-art">
           <div className="art-orbit" /><div className="art-orbit orbit-two" />
-          <div className="art-content"><span className="art-icon">✓</span><h2>Attendance, organized.</h2><p>Manage class sections, start attendance sessions, and review saved records in one place.</p></div>
+          <div className="art-content"><span className="art-icon">✓</span><h2>Attendance, organized.</h2><p>Manage class sections, start attendance sessions, and review saved records in one place.</p><a className="btn auth-demo-link" href="/demo/dashboard.html">Try the demo without an account</a></div>
         </aside>
       </main>
     </div>

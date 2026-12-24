@@ -1,6 +1,8 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
+import { createDemoAuth } from '../../src/demo/demoAuth.js';
+import { isDemoMode } from '../../src/demo/demoMode.js';
 
 // Values come from .env.local (git-ignored); see .env.example.
 const env = import.meta.env ?? {};
@@ -18,6 +20,6 @@ export const firebaseApp = getApps().some(app => app.name === '[DEFAULT]')
   ? getApp()
   : initializeApp(firebaseConfig);
 
-export const auth = getAuth(firebaseApp);
+export const auth = isDemoMode ? createDemoAuth() : getAuth(firebaseApp);
 export const db = getFirestore(firebaseApp);
 export const firebaseReady = Boolean(env.VITE_FIREBASE_API_KEY);

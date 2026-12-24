@@ -4,6 +4,7 @@ import { AppShell, ErrorPanel, Notice, PageHeading } from '../components/AppShel
 import { ClassCard } from '../components/ClassCard.jsx';
 import { CreateClassDialog } from '../components/CreateClassDialog.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { TodayPanel } from '../components/TodayPanel.jsx';
 import { ClassCardsSkeleton } from '../components/PageSkeleton.jsx';
 import { useClasses } from '../hooks/useClasses.jsx';
 import { useNotice } from '../hooks/useNotice.jsx';
@@ -58,6 +59,7 @@ export function DashboardPage() {
         <button className="btn btn-primary" type="button" onClick={() => setDialogOpen(true)} disabled={isInitialLoading}><Icon name="plus" size={17} />Create class</button>
       </PageHeading>
       <ErrorPanel onRetry={() => refreshClasses(true)}>{error}</ErrorPanel>
+      {!isInitialLoading && <TodayPanel classes={activeClasses} />}
       {isInitialLoading
         ? <ClassCardsSkeleton label="Loading your classes" />
         : <section className={`class-grid${isEmpty ? ' is-empty' : ''}`} aria-live="polite">

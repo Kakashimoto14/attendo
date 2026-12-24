@@ -4,6 +4,7 @@ import '../assets/css/styles.css';
 import '../assets/css/dashboard.css';
 import '../assets/css/auth.css';
 import './styles/app.css';
+import './styles/polish.css';
 import './student/student.css';
 import StudentApp from './student/StudentApp.jsx';
 import { applySettings, readSettings } from './data/settings.js';

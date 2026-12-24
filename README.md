@@ -13,6 +13,8 @@ Attendo is a capstone project with a React progressive web app (instructor porta
 
 ## Website pages
 
+- `/` — public front page (`src/landing/`). It loads without Firebase or the app bundle.
+- `/demo/` — the instructor app on sample data, with no account (see [Live demo](#live-demo)).
 - `index.html` — instructor sign-in and account creation, including email/password and Google sign-in.
 - `dashboard.html` — create, edit, archive, restore, delete, and open classes.
 - `class-detail.html` — class details, enrolled students, invitation link/code, and attendance session controls with a rotating QR code.
@@ -25,6 +27,14 @@ Attendo is a capstone project with a React progressive web app (instructor porta
 - `student-email-verified.html` — completion page for the Student App's Firebase verification flow.
 - `student.html` — student web portal (installable PWA with its own manifest, `student.webmanifest`).
 - `/join/<class-code>` — public class invitation preview with *Join on the web* and an optional APK download link.
+
+## Live demo
+
+`/demo/dashboard.html` runs the real instructor pages against an in-memory copy of `backend/main.py`'s instructor routes (`src/demo/demoApi.js`) and invented sample data (`src/demo/demoData.js`). Demo mode is decided once per page load from the URL path (`src/demo/demoMode.js`); `assets/js/firebase.js` then supplies a stand-in auth object and `src/services/api.js` answers locally, so the demo sends nothing to Firebase or the API. Crossing the `/demo/` boundary always reloads the page. When an instructor route or response changes, update `demoApi.js` too.
+
+`vercel.json` and `public/_redirects` rewrite `/demo/*` to `index.html`.
+
+The front page screenshots (`assets/images/tour-*.webp`) and the link preview image (`public/og.png`) are captures of this demo and front page.
 
 ## Firebase and data access
 
@@ -40,7 +50,7 @@ There is a source-level onboarding mismatch to resolve or verify: a first-time G
 
 ### Instructor website
 
-The website supports instructor profile setup, class CRUD and archiving, invitation code rotation, enrolled-student viewing, attendance session start/end, attendance record review and correction, and report exports. Class/profile/session/record data are stored through the backend in Firestore. The website stores appearance settings in browser local storage and keeps class data in an in-memory cache while open.
+The website supports instructor profile setup, class CRUD and archiving, invitation code rotation, enrolled-student viewing, attendance session start/end, attendance record review and correction, and report exports. While a session is active, the class page and the attendance sheet reload its check-ins every 10 seconds when the tab is visible (one Firestore read per saved check-in, each time). Class/profile/session/record data are stored through the backend in Firestore. The website stores appearance settings in browser local storage and keeps class data in an in-memory cache while open.
 
 The API covers instructor profiles and account deletion; class management and invitations; enrollments; attendance session creation, lookup, QR token issuance, ending/finalization, record listing, correction, and deletion; student enrollment and class views; student profile and email synchronization; push settings/device registration; and public invitation previews. The route implementations are in `backend/main.py`.
 

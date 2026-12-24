@@ -18,11 +18,33 @@ const pages = [
   'student'
 ];
 
+// Link previews need absolute URLs, so they are added only when the public origin is known.
+const publicOrigin = process.env.VITE_PUBLIC_WEBSITE_URL
+  || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+
+function linkPreviewTags() {
+  if (!publicOrigin) return [];
+  return Object.entries({
+    'og:type': 'website',
+    'og:title': 'Attendo: roll call in one scan',
+    'og:description': 'QR attendance for classrooms. Try the live demo, no account needed.',
+    'og:url': new URL('/', publicOrigin).href,
+    'og:image': new URL('/og.png', publicOrigin).href,
+    'twitter:card': 'summary_large_image'
+  }).map(([property, content]) => ({
+    tag: 'meta',
+    attrs: { [property.startsWith('twitter') ? 'name' : 'property']: property, content },
+    injectTo: 'head'
+  }));
+}
+
 const pwaMetadataPlugin = {
   name: 'attendo-pwa-metadata',
   transformIndexHtml(html, context) {
     const isStudentPage = /(^|\/)student\.html$/.test(context?.path || context?.filename || '');
+    const isFrontPage = /(^|\/)index\.html$/.test(context?.path || context?.filename || '');
     return [
+      ...(isFrontPage ? linkPreviewTags() : []),
       {
         tag: 'meta',
         attrs: {

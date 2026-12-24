@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { auth } from '../../assets/js/firebase.js';
 import { AppShell, ErrorPanel, PageHeading } from '../components/AppShell.jsx';
 import { PageSkeleton, TableSkeleton } from '../components/PageSkeleton.jsx';
+import { LiveCount } from '../components/LiveCount.jsx';
+import { useLiveRefresh } from '../hooks/useLiveAttendance.jsx';
 import { useClasses } from '../hooks/useClasses.jsx';
 import {
   requestActiveAttendanceSession,
@@ -122,7 +124,31 @@ export function AttendanceSheetPage() {
     };
   }, [classId, isLoadingClasses, refreshRequest, requestedSessionId]);
 
-  const visibleStudents = useMemo(() => records.map(record => {
+  const isLive = session?.status === 'active' && !isLoading && !error;
+  const [isStale, setIsStale] = useState(false);
+  const liveSessionId = isLive ? session.id : '';
+  const liveSessionIdRef = useRef('');
+  liveSessionIdRef.current = liveSessionId;
+  const refreshRecords = useCallback(async () => {
+    try {
+      const user = auth.currentUser;
+      if (!user) return;
+      const latest = await requestAttendanceRecords(await user.getIdToken(), classId, liveSessionId);
+      // The page may have moved to another class or session while this was loading.
+      if (liveSessionIdRef.current !== liveSessionId) return;
+      setRecords(latest);
+      setIsStale(false);
+    } catch {
+      setIsStale(true);
+    }
+  }, [classId, liveSessionId]);
+  useLiveRefresh(isLive, refreshRecords);
+
+  const orderedRecords = useMemo(() => (isLive
+    ? [...records].sort((left, right) => right.recordedAt.localeCompare(left.recordedAt))
+    : records), [isLive, records]);
+
+  const visibleStudents = useMemo(() => orderedRecords.map(record => {
     const enrollment = record.studentId
       ? enrollmentsByStudentId[record.studentId]
       : null;
@@ -145,7 +171,7 @@ export function AttendanceSheetPage() {
       && (status === 'All statuses' || student.status === status)
       ? student
       : null;
-  }).filter(Boolean), [enrollmentsByStudentId, records, search, status]);
+  }).filter(Boolean), [enrollmentsByStudentId, orderedRecords, search, status]);
 
   if (isLoadingClasses && classes.length === 0 && !classesError) {
     return <AppShell activePage="dashboard"><PageSkeleton page="attendance-sheet.html" /></AppShell>;
@@ -175,7 +201,8 @@ export function AttendanceSheetPage() {
         : !classInfo
           ? <div className="empty-inline">No classes are available.</div>
           : <section className="panel">
-            <div className="toolbar">
+            {isLive && <LiveCount records={records} enrolled={Object.keys(enrollmentsByStudentId).length || null} stale={isStale} />}
+            <div className="toolbar attendance-toolbar">
               <input
                 className="search-input"
                 type="search"
@@ -209,9 +236,9 @@ export function AttendanceSheetPage() {
               : isLoading
                 ? <TableSkeleton columns={4} rows={6} label="Loading attendance records" />
                 : !session
-                  ? <div className="empty-inline">There is no active attendance session for this class.</div>
+                  ? <div className="empty-inline">There is no active attendance session for this class. Start one from the class page.</div>
                   : <>
-                    <div className="table-wrap">
+                    <div className={`table-wrap${isLive ? ' is-live' : ''}`}>
                       <table>
                         <thead>
                           <tr>
