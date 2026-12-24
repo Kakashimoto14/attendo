@@ -180,10 +180,9 @@ export function AttendanceSheetPage() {
   return (
     <AppShell activePage="dashboard">
       <PageHeading
-        eyebrow={classInfo?.section || 'ATTENDANCE'}
         title="Live Attendance Sheet"
         description={classInfo
-          ? `${classInfo.name} · ${session?.status === 'active' ? 'Active session' : 'Session records'}`
+          ? `${classInfo.section} · ${classInfo.name} · ${session?.status === 'active' ? 'Active session' : 'Session records'}`
           : 'Review check-ins for an attendance session.'}
       >
         <span className={`status ${session?.status === 'active' ? 'status-live' : 'status-neutral'}`}>

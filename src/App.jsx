@@ -345,7 +345,7 @@ export default function App() {
       <div className="auth-page">
         <main className="auth-card" role="status" aria-live="polite">
           <section className="auth-form">
-            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Academic Monitor</small></div></div>
+            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Instructor</small></div></div>
             <p className="muted">
               {isRedirectingUnauthenticatedUser
                 ? 'Returning to sign in...'
@@ -362,7 +362,7 @@ export default function App() {
       <div className="auth-page">
         <main className="auth-card">
           <section className="auth-form">
-            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Academic Monitor</small></div></div>
+            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Instructor</small></div></div>
             <p className="form-note is-error" role="alert">{authCheck.error || profileLoadError}</p>
             <a className="btn btn-primary" href="index.html">Return to Login</a>
           </section>
@@ -376,7 +376,7 @@ export default function App() {
       <div className="auth-page">
         <main className="auth-card" role="status" aria-live="polite">
           <section className="auth-form">
-            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Academic Monitor</small></div></div>
+            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Instructor</small></div></div>
             <p className="muted">Opening email verification...</p>
           </section>
         </main>

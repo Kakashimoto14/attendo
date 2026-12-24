@@ -634,7 +634,7 @@ export function ClassDetailPage() {
       <ModalDialog open={qrOpen} onClose={() => setQrOpen(false)} className="qr-dialog" labelledBy="qr-dialog-title" describedBy="qr-dialog-description">
         <section className="qr-dialog-content">
           <header className="qr-dialog-header">
-            <div><p className="eyebrow">LIVE ATTENDANCE QR</p><h2 id="qr-dialog-title">{classInfo.name}</h2><p className="muted">{classInfo.section} · {classInfo.code}</p></div>
+            <div><h2 id="qr-dialog-title">{classInfo.name}</h2><p className="muted">{classInfo.section} · {classInfo.code}</p></div>
             <button className="icon-button" type="button" aria-label="Close QR code display" onClick={() => setQrOpen(false)}>×</button>
           </header>
           <LiveCount {...live} />

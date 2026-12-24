@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
+import { SignInPad } from '../components/SignInPad.jsx';
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged, reload, sendEmailVerification, signOut } from 'firebase/auth';
 import { auth } from '../../assets/js/firebase.js';
@@ -270,8 +271,7 @@ function VerificationStatusPage() {
       <a className="skip-link" href="#auth-main">Skip to email verification</a>
       <main className="auth-card" id="auth-main" tabIndex="-1">
         <section className="auth-form">
-          <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Academic Monitor</small></div></div>
-          <p className="eyebrow">INSTRUCTOR PORTAL</p>
+          <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Instructor</small></div></div>
           <h1>Verify Your Email</h1>
           <p className="muted">
             {isVerified
@@ -303,8 +303,7 @@ function VerificationStatusPage() {
           )}
         </section>
         <aside className="auth-art">
-          <div className="art-orbit" /><div className="art-orbit orbit-two" />
-          <div className="art-content"><span className="art-icon">✓</span><h2>Attendance, organized.</h2><p>Manage class sections, start attendance sessions, and review saved records in one place.</p></div>
+          <SignInPad note="One inbox, one name on the list." />
         </aside>
       </main>
     </div>

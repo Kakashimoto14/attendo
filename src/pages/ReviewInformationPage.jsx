@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
+import { SignInPad } from '../components/SignInPad.jsx';
 import { auth } from '../../assets/js/firebase.js';
 import {
   InstructorProfileContext,
@@ -90,7 +91,7 @@ export function ReviewInformationPage() {
       <div className="auth-page">
         <main className="auth-card" role="status" aria-live="polite">
           <section className="auth-form">
-            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Academic Monitor</small></div></div>
+            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Instructor</small></div></div>
             <p className="muted">Checking your instructor profile...</p>
           </section>
         </main>
@@ -103,7 +104,7 @@ export function ReviewInformationPage() {
       <div className="auth-page">
         <main className="auth-card">
           <section className="auth-form">
-            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Academic Monitor</small></div></div>
+            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Instructor</small></div></div>
             <p className="form-note is-error" role="alert">Sign in to review your instructor information.</p>
             <a className="btn btn-primary" href="index.html">Return to Login</a>
           </section>
@@ -117,8 +118,7 @@ export function ReviewInformationPage() {
       <a className="skip-link" href="#auth-main">Skip to review form</a>
       <main className="auth-card" id="auth-main" tabIndex="-1">
         <section className="auth-form">
-          <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Academic Monitor</small></div></div>
-          <p className="eyebrow">INSTRUCTOR PORTAL</p>
+          <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Instructor</small></div></div>
           <h1>Review Information</h1>
           <p className="muted">Confirm your details to finish setting up your instructor account.</p>
           <form className="form-stack" onSubmit={submit} noValidate>
@@ -155,8 +155,7 @@ export function ReviewInformationPage() {
           </form>
         </section>
         <aside className="auth-art">
-          <div className="art-orbit" /><div className="art-orbit orbit-two" />
-          <div className="art-content"><span className="art-icon">✓</span><h2>Attendance, organized.</h2><p>Manage class sections, start attendance sessions, and review saved records in one place.</p></div>
+          <SignInPad note="No more passing this around." />
         </aside>
       </main>
     </div>

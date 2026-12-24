@@ -55,7 +55,7 @@ export function DashboardPage() {
 
   return (
     <AppShell activePage="dashboard">
-      <PageHeading eyebrow="INSTRUCTOR WORKSPACE" title="My Classes" description="Manage your class sections and attendance sessions.">
+      <PageHeading title="My Classes" description="Manage your class sections and attendance sessions.">
         <button className="btn btn-primary" type="button" onClick={() => setDialogOpen(true)} disabled={isInitialLoading}><Icon name="plus" size={17} />Create class</button>
       </PageHeading>
       <ErrorPanel onRetry={() => refreshClasses(true)}>{error}</ErrorPanel>

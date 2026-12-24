@@ -17,7 +17,7 @@ export function PublicInvitationView({ code, preview, error, isLoading, apkUrl =
       <section className="public-invitation-card" aria-labelledby="invite-title">
         <div className="brand public-invitation-brand">
           <img className="brand-logo" src={logoUrl} alt="" />
-          <div><strong>Attendo</strong><small>Academic Monitor</small></div>
+          <div><strong>Attendo</strong><small>Class invitation</small></div>
         </div>
         {isLoading ? (
           <div className="public-invitation-status" role="status" aria-live="polite">
@@ -31,7 +31,6 @@ export function PublicInvitationView({ code, preview, error, isLoading, apkUrl =
           </div>
         ) : (
           <>
-            <p className="eyebrow">Class invitation</p>
             <h1 id="invite-title">Join {preview.name}</h1>
             <dl className="public-invitation-details">
               <div><dt>Section</dt><dd>{preview.section}</dd></div>

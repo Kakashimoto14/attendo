@@ -8,8 +8,8 @@
   gap: 8px 20px;
   min-height: 44px;
   padding: 6px clamp(14px, 3vw, 24px);
-  background: #071d33;
-  color: #d6e6f5;
+  background: #171816;
+  color: #d9dbd2;
   font-size: 13px;
 }
 
@@ -22,14 +22,14 @@
   min-height: 32px;
   align-items: center;
   padding: 0 12px;
-  border-radius: 7px;
+  border-radius: 3px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .demo-bar a:hover { background: #ffffff1a; }
-.demo-bar .demo-bar-primary { background: #fff; color: #071d33; }
-.demo-bar .demo-bar-primary:hover { background: #d6e6f5; }
+.demo-bar .demo-bar-primary { background: #fff; color: #171816; }
+.demo-bar .demo-bar-primary:hover { background: #d9dbd2; }
 
 @media (max-width: 620px) {
   .demo-bar p span { display: none; }

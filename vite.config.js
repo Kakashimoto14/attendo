@@ -55,7 +55,7 @@ const pwaMetadataPlugin = {
       },
       {
         tag: 'meta',
-        attrs: { name: 'theme-color', content: '#0878d1' },
+        attrs: { name: 'theme-color', content: '#14357f' },
         injectTo: 'head'
       },
       {

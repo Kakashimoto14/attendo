@@ -33,13 +33,102 @@ th { font-size: 11px; }
 .managed-class-banner { align-items: flex-end; }
 
 /* Sign in */
-.auth-page { background: #06111d; }
-.auth-card { border-color: #21384e; border-radius: 12px; box-shadow: none; }
-.auth-art { background: linear-gradient(160deg, #0b67b5, #0a4a86 70%); }
-.auth-art::before, .auth-art .art-orbit { display: none; }
-.auth-form .brand { width: fit-content; }
-.auth-demo-link { min-height: 46px; margin-top: 26px; background: #fff; color: #06111d; }
-.auth-demo-link:hover { background: #cfe6fa; }
+.auth-page { background: #e9ebe6; }
+.auth-card, .public-invitation-card { border: 0; border-radius: 0; box-shadow: none; }
+.auth-form .brand { width: fit-content; margin-bottom: 34px; }
+.auth-form h1 { font-weight: 850; letter-spacing: -.035em; }
+.auth-form .btn-primary, .auth-form .btn-primary:hover { background: var(--pen); box-shadow: none; transform: none; }
+.auth-form .btn-primary:hover { background: #0c2359; }
+.auth-art {
+  --rule: 40px;
+  display: block;
+  padding: 0;
+  background:
+    linear-gradient(90deg, transparent 57px, #d5545a 0 58.5px, transparent 0 62px, #d5545a 0 63.5px, transparent 0),
+    repeating-linear-gradient(transparent 0 calc(var(--rule) - 1.5px), #7fa9b8 0 var(--rule)) 0 calc(var(--rule) * 2),
+    var(--yellow);
+  background-repeat: no-repeat;
+  color: #15180f;
+}
+.auth-art::before { display: none; }
+.sign-in-pad { padding: calc(var(--rule) * 2) 24px var(--rule) 82px; }
+.sign-in-pad h2 { position: relative; top: 6px; margin: 0 0 var(--rule); font-size: 42px; font-weight: 850; letter-spacing: -.045em; line-height: var(--rule); }
+.sign-in-pad ol { position: relative; top: 9px; margin: 0; padding: 0; color: var(--pen); font: 34px/var(--rule) 'Covered By Your Grace'; list-style: none; counter-reset: line; }
+.sign-in-pad li { height: var(--rule); counter-increment: line; }
+.sign-in-pad li::before { position: absolute; left: -48px; color: #15180f; content: counter(line) '.'; font: 600 15px/var(--rule) 'Libre Franklin', sans-serif; }
+.sign-in-pad li:nth-child(1) { font-family: 'Nanum Pen Script'; font-size: 37px; }
+.sign-in-pad li:nth-child(2) { font-family: 'Reenie Beanie'; font-size: 39px; }
+.sign-in-pad a { position: relative; top: 9px; display: inline-block; margin-top: var(--rule); font-size: 16px; font-weight: 700; line-height: var(--rule); text-decoration: underline; text-underline-offset: 5px; }
+
+/* Plain paper and ink: flat surfaces, square corners, no glow or lift. */
+:root {
+  --yellow: #f7dd63;
+  --pen: #14357f;
+  --brand: #1746a8;
+  --brand-dark: #14357f;
+  --ink: #15180f;
+  --muted: #5d6158;
+  --line: #d3d6cf;
+  --soft: #e9ebe6;
+  --canvas: #f3f4f0;
+}
+[data-theme="dark"] {
+  --ink: #f3f2ea;
+  --muted: #b5b7ac;
+  --line: #3d3f39;
+  --surface: #1f201d;
+  --surface-raised: #282a26;
+  --surface-inset: #171816;
+  --canvas: #171816;
+  --brand: #a9c3ff;
+  --brand-dark: #cbdaff;
+  --soft: #2f312c;
+}
+body, button, input, select { font-family: 'Libre Franklin', system-ui, sans-serif; }
+.panel, .class-card.managed-class-card, .stat-card, .dialog, .empty-state, .class-grid .add-card,
+.detail-banner, .btn, .page-heading > .btn, .icon-button, .menu-toggle, .notice, .invite-code,
+.qr-placeholder, .qr-inline, .qr-display, .qr-dialog-content, .account-profile, .avatar,
+.class-menu-button, .side-nav a, .auth-form .btn, .auth-form input, .status, .student-class-card,
+.student-class-banner, .student-scanner-frame, .student-nav a, .student-join-form input,
+.panel input, .panel select, .dialog input:not([type="radio"], [type="checkbox"]), .dialog select { border-radius: 3px; }
+.panel, .class-card.managed-class-card, .stat-card, .btn, .page-heading > .btn, .qr-dialog-content,
+.student-class-card, .account-action-delete, .btn-danger { box-shadow: none; }
+.class-card.managed-class-card:hover, .btn:hover, .page-heading > .btn:hover, .side-nav a:hover,
+.btn-danger:hover:not(:disabled) { box-shadow: none; transform: none; }
+
+.page-heading h1 { font-size: 34px; font-weight: 850; letter-spacing: -.04em; line-height: 1.1; }
+.panel h2, .managed-class-card .card-body h2 { font-weight: 750; letter-spacing: -.01em; }
+.brand small, .sidebar-bottom small { font-size: 12px; letter-spacing: 0; text-transform: none; }
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+th { background: none; color: var(--muted); font-size: 12px; letter-spacing: 0; text-transform: none; }
+
+.side-nav { gap: 2px; }
+.side-nav a { min-height: 42px; padding: 9px 10px; color: var(--ink); }
+.side-nav .nav-icon, .side-nav a:hover .nav-icon, .side-nav a.active .nav-icon,
+[data-theme="dark"] .side-nav .nav-icon, [data-theme="dark"] .side-nav a:hover .nav-icon,
+[data-theme="dark"] .side-nav a.active .nav-icon { width: 22px; height: 22px; flex-basis: 22px; border: 0; background: none; color: inherit; }
+.side-nav a:hover, [data-theme="dark"] .side-nav a:hover { background: var(--soft); color: var(--ink); }
+.side-nav a.active, [data-theme="dark"] .side-nav a.active { background: var(--yellow); color: #15180f; font-weight: 750; }
+.avatar, .account-avatar { background: var(--soft); color: var(--ink); }
+
+/* Flat ink per class instead of gradients. */
+.class-color-indigo { --class-gradient: #3d4f94; }
+.class-color-blue { --class-gradient: #1f5688; }
+.class-color-sky { --class-gradient: #1b6480; }
+.class-color-cyan { --class-gradient: #0b626a; }
+.class-color-teal { --class-gradient: #196654; }
+.class-color-green { --class-gradient: #2d6446; }
+.class-color-lime { --class-gradient: #596529; }
+.class-color-amber { --class-gradient: #7f521d; }
+.class-color-orange { --class-gradient: #a04a28; }
+.class-color-rose { --class-gradient: #8f3850; }
+.class-color-pink { --class-gradient: #873b66; }
+.class-color-violet { --class-gradient: #604184; }
+.student-class-banner { background: var(--class-gradient, var(--brand-dark)); }
+.managed-class-banner { min-height: 84px; font-size: 26px; font-weight: 850; letter-spacing: -.035em; line-height: 1.1; }
+.detail-banner h1 { font-size: 34px; font-weight: 850; letter-spacing: -.04em; line-height: 1.1; }
+.class-menu-button, [data-theme="dark"] .class-menu-button { border-color: transparent; background: transparent; }
+.attendance-session-menu-trigger { color: var(--ink); }
 
 /* One meeting per line. */
 .class-schedule p span { display: block; }
@@ -49,6 +138,21 @@ th { font-size: 11px; }
 .managed-class-card .class-schedule { margin-bottom: 15px; }
 
 /* Today's classes */
+.panel.today-panel, [data-theme="dark"] .panel.today-panel {
+  --line: #7fa9b8;
+  --muted: #45483d;
+  --ink: #15180f;
+  position: relative;
+  padding-left: 62px;
+  border: 0;
+  background: linear-gradient(90deg, transparent 39px, #d5545a 0 40.5px, transparent 0 43px, #d5545a 0 44.5px, transparent 0) no-repeat, var(--yellow);
+  color: var(--ink);
+}
+.today-panel .panel-heading { margin-bottom: 14px; }
+.today-panel .btn-outline { border-color: #15180f; background: transparent; color: #15180f; }
+.today-panel .btn-outline:hover { background: #15180f; color: #fff; }
+.today-panel .btn-outline .ui-icon { color: inherit; }
+.today-panel .btn-primary { background: var(--pen); color: #fff; }
 .today-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .today-item {
   display: grid;
@@ -63,10 +167,10 @@ th { font-size: 11px; }
 .today-item small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
 .today-class strong { overflow-wrap: anywhere; }
 .today-state { color: var(--muted); font-size: 12px; font-weight: 600; }
-.today-item.is-now .today-state { color: var(--green); }
+.today-item.is-now .today-state { color: #15180f; font-weight: 750; }
 .today-item.is-done .today-time, .today-item.is-done strong { color: var(--muted); font-weight: 600; }
 .today-item .btn { white-space: nowrap; }
-.today-item .btn-primary .ui-icon { color: inherit; }
+.today-item .btn .ui-icon { width: 16px; height: 16px; flex: 0 0 16px; color: inherit; opacity: 1; }
 
 /* Live attendance */
 .live-count { display: grid; gap: 10px; margin: 0 0 18px; }
@@ -145,6 +249,7 @@ th { font-size: 11px; }
   .sidebar { height: auto; }
 }
 @media (max-width: 560px) {
+  .panel.today-panel { padding-left: 42px; background: linear-gradient(90deg, transparent 23px, #d5545a 0 24.5px, transparent 0 27px, #d5545a 0 28.5px, transparent 0) no-repeat, var(--yellow); }
   .today-item { grid-template-columns: 74px minmax(0, 1fr); }
   .today-item .btn { grid-column: 2; justify-self: start; }
   .attendance-toolbar .search-input, .attendance-toolbar select { max-width: none; flex: 1 1 100%; }

@@ -157,7 +157,7 @@ export function SettingsPage() {
 
   return (
     <AppShell activePage="settings">
-      <PageHeading eyebrow="PREFERENCES" title="Settings" description="Manage your instructor account and interface preferences." />
+      <PageHeading title="Settings" description="Manage your instructor account and interface preferences." />
       {error && <p className="settings-error" role="alert">{error}</p>}
       <div className="settings-content">
         <section className="panel settings-panel settings-section" id="appearance">
