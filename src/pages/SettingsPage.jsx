@@ -14,6 +14,7 @@ import {
 } from '../components/AppShell.jsx';
 import { applySettings, readSettings, SETTINGS_KEY } from '../data/settings.js';
 import { auth } from '../../assets/js/firebase.js';
+import { isDemoMode } from '../demo/demoMode.js';
 import { ModalDialog } from '../components/ModalDialog.jsx';
 import {
   deleteAccount as deleteAccountRequest,
@@ -156,7 +157,7 @@ export function SettingsPage() {
 
   return (
     <AppShell activePage="settings">
-      <PageHeading eyebrow="PREFERENCES" title="Settings" description="Manage your instructor account and interface preferences." />
+      <PageHeading title="Settings" description="Manage your instructor account and interface preferences." />
       {error && <p className="settings-error" role="alert">{error}</p>}
       <div className="settings-content">
         <section className="panel settings-panel settings-section" id="appearance">
@@ -226,7 +227,7 @@ export function SettingsPage() {
             {accountError && <p className="settings-error" role="alert">{accountError}</p>}
             <div className="account-actions">
               <button className="btn btn-outline account-action-signout" type="button" onClick={handleSignOut} disabled={isSigningOut} aria-busy={isSigningOut}>{isSigningOut ? 'Signing out...' : 'Sign out'}</button>
-              <button className="btn btn-danger account-action-delete" type="button" onClick={() => { setDeleteError(''); setDeletePassword(''); setDeleteOpen(true); }} disabled={isDeleting}>Delete account</button>
+              <button className="btn btn-danger account-action-delete" type="button" onClick={() => { setDeleteError(''); setDeletePassword(''); setDeleteOpen(true); }} disabled={isDeleting || isDemoMode} title={isDemoMode ? 'Turned off in the demo' : undefined}>Delete account</button>
             </div>
         </section>
       </div>

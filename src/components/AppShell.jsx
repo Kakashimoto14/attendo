@@ -75,9 +75,8 @@ export function AppShell({ activePage, children }) {
       <aside className={`sidebar${mobileOpen ? ' mobile-open' : ''}`} id="sidebar">
         <a className="brand" href="dashboard.html">
           <img className="brand-logo" src={logoUrl} alt="" />
-          <div><strong>Attendo</strong><small>Academic Monitor</small></div>
+          <div><strong>Attendo</strong><small>Instructor</small></div>
         </a>
-        <p className="nav-label">WORKSPACE</p>
         <nav className="side-nav" aria-label="Main navigation">
           {navigation.map(item => (
             <a key={item.key} href={item.href} className={activePage === item.key ? 'active' : ''} aria-current={activePage === item.key ? 'page' : undefined} onClick={() => setMobileOpen(false)}>
@@ -107,10 +106,10 @@ export function AppShell({ activePage, children }) {
   );
 }
 
-export function PageHeading({ eyebrow, title, description, children }) {
+export function PageHeading({ title, description, children }) {
   return (
     <div className="page-heading">
-      <div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="muted">{description}</p></div>
+      <div><h1>{title}</h1><p className="muted">{description}</p></div>
       {children}
     </div>
   );

@@ -13,6 +13,7 @@ import {
 import { doc, getDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../../assets/js/firebase.js';
 import logoUrl from '../../assets/images/attendo-logo.png';
+import { SignInPad } from '../components/SignInPad.jsx';
 import { PasswordField } from '../components/PasswordField.jsx';
 import { passwordQualityRules, passwordRules } from '../auth/passwordValidation.js';
 import { QrScanner } from './QrScanner.jsx';
@@ -302,7 +303,6 @@ function AuthScreen({ onSignedIn }) {
       <main className="auth-card student-auth-card" id="student-auth" tabIndex="-1">
         <section className="auth-form">
           <Brand />
-          <p className="eyebrow">STUDENT PORTAL</p>
           <h1>{title}</h1>
           <p className="muted">{subtitle}</p>
           <form className="form-stack" onSubmit={submit} noValidate>
@@ -379,12 +379,7 @@ function AuthScreen({ onSignedIn }) {
           </form>
         </section>
         <aside className="auth-art">
-          <div className="art-orbit" /><div className="art-orbit orbit-two" />
-          <div className="art-content">
-            <span className="art-icon">✓</span>
-            <h2>Check in with one scan.</h2>
-            <p>Join your classes with a code, scan the QR code shown by your instructor, and track your attendance record.</p>
-          </div>
+          <SignInPad note="Scan the code. Skip the sheet." />
         </aside>
       </main>
     </div>
@@ -583,7 +578,7 @@ function HomeView({ classes, loadState, onReload, pendingJoinCode, onJoined, not
   return (
     <>
       <div className="page-heading">
-        <div><p className="eyebrow">MY CLASSES</p><h1>Your classes</h1><p className="muted">Open a class to scan the attendance QR code or review your record.</p></div>
+        <div><h1>Your classes</h1><p className="muted">Open a class to scan the attendance QR code or review your record.</p></div>
       </div>
       {notice && <p className="form-note is-success student-notice" role="status">{notice}</p>}
       <JoinClassPanel initialCode={pendingJoinCode} onJoined={onJoined} />
@@ -727,7 +722,7 @@ function ScanView({ item }) {
     <>
       <p className="back-row"><a className="text-link" href={`#/class/${encodeURIComponent(item.id)}`}>← Back to {item.name}</a></p>
       <div className="page-heading">
-        <div><p className="eyebrow">CHECK IN</p><h1>Scan attendance QR code</h1><p className="muted">Point your camera at the QR code on your instructor’s screen. The code changes every 30 seconds.</p></div>
+        <div><h1>Scan attendance QR code</h1><p className="muted">Point your camera at the QR code on your instructor’s screen. The code changes every 30 seconds.</p></div>
       </div>
       <section className="panel student-scan-panel">
         {result?.type !== 'success' && <QrScanner onDetected={handleDetected} paused={busy} />}
@@ -775,7 +770,7 @@ function ProfileView({ user, profile, onProfileChange }) {
 
   return (
     <>
-      <div className="page-heading"><div><p className="eyebrow">ACCOUNT</p><h1>My profile</h1><p className="muted">Signed in as {user.email}</p></div></div>
+      <div className="page-heading"><div><h1>My profile</h1><p className="muted">Signed in as {user.email}</p></div></div>
       <section className="panel student-profile-panel">
         <form className="form-stack" onSubmit={save} noValidate>
           <ProfileFields

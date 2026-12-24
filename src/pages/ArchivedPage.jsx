@@ -57,7 +57,6 @@ export function ArchivedPage() {
   return (
     <AppShell activePage="archived">
       <PageHeading
-        eyebrow="CLASS MANAGEMENT"
         title="Archived Classes"
         description={archived.length ? `${archived.length} archived ${archived.length === 1 ? 'class' : 'classes'} · Restore a class or permanently remove it.` : 'Review and manage classes you have archived.'}
       />

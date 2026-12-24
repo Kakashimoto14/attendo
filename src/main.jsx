@@ -1,10 +1,5 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import '../assets/css/styles.css';
-import '../assets/css/dashboard.css';
-import '../assets/css/auth.css';
-import './styles/app.css';
-import App from './App.jsx';
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -15,8 +10,15 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
 }
 
-createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+// The public front page stays light: Firebase and the app load only on app pages.
+const loadPage = window.location.pathname === '/'
+  ? import('./landing/LandingPage.jsx')
+  : import('./App.jsx');
+
+loadPage.then(({ default: Page }) => {
+  createRoot(document.getElementById('root')).render(
+    <React.StrictMode>
+      <Page />
+    </React.StrictMode>
+  );
+});

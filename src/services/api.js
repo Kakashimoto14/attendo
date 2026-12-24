@@ -1,4 +1,5 @@
 import { auth } from '../../assets/js/firebase.js';
+import { isDemoMode } from '../demo/demoMode.js';
 import {
   bearerAuthorizationHeader,
   getAccountDeletionToken
@@ -40,6 +41,10 @@ async function requestInstructorApi(idToken, path, {
   fallbackMessage = 'The instructor service could not complete the request.',
   errorMessages = {}
 } = {}) {
+  if (isDemoMode) {
+    const { requestDemoApi } = await import('../demo/demoApi.js');
+    return requestDemoApi(path, { method, body });
+  }
   if (!apiBaseUrl) {
     throw new Error('The instructor API is not configured.');
   }

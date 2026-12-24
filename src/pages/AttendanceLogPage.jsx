@@ -802,7 +802,7 @@ export function AttendanceLogPage() {
 
   return (
     <AppShell activePage="attendance-log">
-      <PageHeading eyebrow="RECORDS" title="Attendance Log" description="Review finalized attendance sessions and export records.">
+      <PageHeading title="Attendance Log" description="Review finalized attendance sessions and export records.">
         <button className="btn btn-primary attendance-export-button" type="button" onClick={openExport}>
           <Icon name="download" size={17} />
           <span>Export Excel</span>

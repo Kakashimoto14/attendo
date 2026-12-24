@@ -13,6 +13,8 @@ import {
 } from '../data/attendance.js';
 import { Icon } from '../components/Icon.jsx';
 import { useClasses } from '../hooks/useClasses.jsx';
+import { LiveCount } from '../components/LiveCount.jsx';
+import { useLiveAttendance } from '../hooks/useLiveAttendance.jsx';
 import { useNotice } from '../hooks/useNotice.jsx';
 import {
   endAttendanceSession,
@@ -67,6 +69,11 @@ export function ClassDetailPage() {
   const classMenuButtonRef = useRef(null);
   const classMenuRef = useRef(null);
   const resetCodeActionRef = useRef(false);
+  const live = useLiveAttendance(
+    classId,
+    attendanceSession?.id,
+    attendanceSession?.status === 'active'
+  );
 
   useLayoutEffect(() => {
     if (!classMenuOpen) {
@@ -524,7 +531,7 @@ export function ClassDetailPage() {
               <button className="btn btn-outline" type="button" onClick={copyInvitationLink}>Copy invite link</button>
             </div>
           </section>
-          <section className="panel">
+          <section className={`panel attendance-panel${attendanceActive ? ' is-live' : ''}`}>
             <div className="panel-heading">
               <div><h2>Attendance QR Code</h2><p className="muted">Start a live session to display the classroom QR.</p></div>
               <span className={`status ${attendanceActive ? 'status-live' : 'status-neutral'}`}>
@@ -542,7 +549,7 @@ export function ClassDetailPage() {
             {attendanceActive && qrToken
               ? <div className="qr-inline"><QRCodeSVG value={qrToken} size={144} includeMargin title={`${classInfo.name} live attendance QR code`} /></div>
               : <div className="qr-placeholder">
-                ▦
+                <Icon name="attendance" size={34} />
                 <small>
                   {attendanceActive
                     ? qrLoading
@@ -553,6 +560,8 @@ export function ClassDetailPage() {
                       : 'QR code appears during an active session.'}
                 </small>
               </div>}
+            {attendanceActive && <LiveCount {...live} showLatest />}
+            <div className="attendance-actions">
             {attendanceActive && qrToken
               && <button className="btn btn-outline" type="button" onClick={() => setQrOpen(true)}>Show full-screen QR</button>}
             {attendanceActive && <button
@@ -579,6 +588,7 @@ export function ClassDetailPage() {
                         ? 'Retry finalization'
                         : 'Start attendance'}
             </button>
+            </div>
             {attendanceActive && <p className="small muted" role="status" aria-live="polite">
               QR codes refresh every {ATTENDANCE_QR_TOKEN_TTL_SECONDS} seconds. Each code expires after {ATTENDANCE_QR_TOKEN_TTL_SECONDS} seconds.
               {qrToken ? ` Current code expires in ${qrSecondsRemaining} seconds.` : ''}
@@ -624,11 +634,12 @@ export function ClassDetailPage() {
       <ModalDialog open={qrOpen} onClose={() => setQrOpen(false)} className="qr-dialog" labelledBy="qr-dialog-title" describedBy="qr-dialog-description">
         <section className="qr-dialog-content">
           <header className="qr-dialog-header">
-            <div><p className="eyebrow">LIVE ATTENDANCE QR</p><h2 id="qr-dialog-title">{classInfo.name}</h2><p className="muted">{classInfo.section} · {classInfo.code}</p></div>
+            <div><h2 id="qr-dialog-title">{classInfo.name}</h2><p className="muted">{classInfo.section} · {classInfo.code}</p></div>
             <button className="icon-button" type="button" aria-label="Close QR code display" onClick={() => setQrOpen(false)}>×</button>
           </header>
+          <LiveCount {...live} />
           {qrToken
-            ? <div className="qr-display"><QRCodeSVG value={qrToken} size={280} includeMargin title={`${classInfo.name} live attendance QR code`} /></div>
+            ? <div className="qr-display"><QRCodeSVG value={qrToken} size={640} includeMargin title={`${classInfo.name} live attendance QR code`} /></div>
             : <div className="qr-placeholder">{qrLoading ? <span className="skeleton-block skeleton-qr" role="status" aria-label="Refreshing attendance QR code" /> : 'QR unavailable'}</div>}
           <p id="qr-dialog-description" className="muted" role="status" aria-live="polite">
             QR codes refresh every {ATTENDANCE_QR_TOKEN_TTL_SECONDS} seconds and each expires after {ATTENDANCE_QR_TOKEN_TTL_SECONDS} seconds. Keep the display open during attendance.

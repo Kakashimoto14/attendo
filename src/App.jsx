@@ -1,3 +1,8 @@
+import '../assets/css/styles.css';
+import '../assets/css/dashboard.css';
+import '../assets/css/auth.css';
+import './styles/app.css';
+import './styles/polish.css';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -25,6 +30,8 @@ import { PublicInvitationPage } from './pages/PublicInvitationPage.jsx';
 import { StudentEmailVerifiedPage } from './pages/StudentEmailVerifiedPage.jsx';
 import { getInvitationCodeFromPath, isInvitationPath } from './data/invitation.js';
 import { verificationEmailKey } from './auth/verificationState.js';
+import { DEMO_HOME, isDemoMode, isDemoPath } from './demo/demoMode.js';
+import { DemoBar } from './demo/DemoBar.jsx';
 
 const protectedPages = new Set([
   'dashboard.html',
@@ -215,12 +222,21 @@ export default function App() {
     const destination = new URL(path, window.location.href);
     if (destination.origin !== window.location.origin) return;
     if (destination.href === window.location.href) return;
+    if (isDemoPath(destination.pathname) !== isDemoMode) {
+      window.location.assign(destination.href);
+      return;
+    }
     window.history.pushState(null, '', destination.href);
     setCurrentUrl(destination.href);
     window.scrollTo(0, 0);
   }, []);
 
   useEffect(() => {
+    if (isDemoMode) {
+      // Signing out of the demo returns to the front page; other pages open the demo home.
+      if (!isProtectedPage) window.location.replace(pageName === 'index.html' && location.pathname.endsWith('index.html') ? '/' : DEMO_HOME);
+      return;
+    }
     if ((!isProtectedPage && pageName !== 'review-information.html') || !authCheck.ready) return;
     if (!auth.currentUser) {
       window.location.replace('index.html');
@@ -243,6 +259,8 @@ export default function App() {
 
       const destination = new URL(link.href, location.href);
       if (destination.origin !== location.origin || !destination.pathname.endsWith('.html')) return;
+      if (isDemoPath(destination.pathname) !== isDemoMode) return;
+      if (destination.pathname === '/student.html') return;
       if (link.closest('.side-nav a[aria-current="page"]')
         && destination.pathname === location.pathname) {
         event.preventDefault();
@@ -308,6 +326,8 @@ export default function App() {
     && (isProfileLoading || profileNeedsLoading)
   );
 
+  if (isDemoMode && !isProtectedPage) return null;
+
   if (isCheckingRouteAccess || isLoadingAuthenticatedPage) {
     if (isLoadingAuthenticatedPage) {
       const activePage = pageName === 'archived.html' ? 'archived'
@@ -325,7 +345,7 @@ export default function App() {
       <div className="auth-page">
         <main className="auth-card" role="status" aria-live="polite">
           <section className="auth-form">
-            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Academic Monitor</small></div></div>
+            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Instructor</small></div></div>
             <p className="muted">
               {isRedirectingUnauthenticatedUser
                 ? 'Returning to sign in...'
@@ -342,7 +362,7 @@ export default function App() {
       <div className="auth-page">
         <main className="auth-card">
           <section className="auth-form">
-            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Academic Monitor</small></div></div>
+            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Instructor</small></div></div>
             <p className="form-note is-error" role="alert">{authCheck.error || profileLoadError}</p>
             <a className="btn btn-primary" href="index.html">Return to Login</a>
           </section>
@@ -356,7 +376,7 @@ export default function App() {
       <div className="auth-page">
         <main className="auth-card" role="status" aria-live="polite">
           <section className="auth-form">
-            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Academic Monitor</small></div></div>
+            <div className="brand"><img className="brand-logo" src={logoUrl} alt="" /><div><strong>Attendo</strong><small>Instructor</small></div></div>
             <p className="muted">Opening email verification...</p>
           </section>
         </main>
@@ -372,6 +392,7 @@ export default function App() {
         navigateToPage
       }}
     >
+      {isDemoMode && <DemoBar />}
       {isPublicInvitationPage ? <PublicInvitationPage code={invitationCode} /> : <Page />}
     </InstructorProfileContext.Provider>
   );

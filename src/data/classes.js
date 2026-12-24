@@ -117,3 +117,24 @@ export function formatSchedule(schedule = []) {
     .map(item => `${item.day} · ${formatTime(item.start)}–${formatTime(item.end)}`)
     .join('  /  ');
 }
+
+// Meetings of the unarchived classes that fall on `date`'s weekday, earliest first.
+export function meetingsForDay(classes, date) {
+  const day = WEEKDAYS[(date.getDay() + 6) % 7];
+  return classes
+    .filter(classItem => !classItem.archived)
+    .flatMap(classItem => scheduleForEditing(classItem.schedule)
+      .filter(meeting => meeting.day === day && meeting.start && meeting.end)
+      .map(meeting => ({ ...meeting, classItem })))
+    .sort((left, right) => left.start.localeCompare(right.start));
+}
+
+// The first day after `date`, within a week, that has a meeting.
+export function nextMeetingDay(classes, date) {
+  for (let offset = 1; offset <= 7; offset += 1) {
+    const candidate = new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
+    const meetings = meetingsForDay(classes, candidate);
+    if (meetings.length) return { date: candidate, meetings };
+  }
+  return null;
+}
